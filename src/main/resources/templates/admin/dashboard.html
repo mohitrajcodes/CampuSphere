@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Super Admin Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('ADMIN', 'dashboard')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Institutional Control Center</span>
+                <h1 style="font-size:1.85rem;">Super Admin Dashboard</h1>
+                <p style="font-size:0.88rem;color:var(--color-muted);">Bengal College of Engineering and Technology — CampuSphere Governance</p>
+            </div>
+            <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+                <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+                <a th:href="@{/admin/onboarding}" class="btn btn-secondary btn-sm">
+                    Onboarding Requests
+                    <span class="badge badge-champagne" th:if="${pendingOnboardingCount > 0}" th:text="${pendingOnboardingCount}">0</span>
+                </a>
+                <a th:href="@{/admin/reports}" class="btn btn-primary btn-sm">Platform Reports</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="grid grid-4" style="margin-bottom:2rem;">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div class="stat-label">Active Clubs</div>
+                    <span class="icon-well icon-well-burgundy">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${report.totalActiveClubs + ' / ' + report.totalClubs}">0</div>
+                <div class="stat-sub">Approved Organizations</div>
+            </div>
+            <div class="stat-card stat-champagne">
+                <div class="stat-card-top">
+                    <div class="stat-label">Registered Students</div>
+                    <span class="icon-well icon-well-champagne">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${report.totalStudents}">0</div>
+                <div class="stat-sub">Verified BCET Roster</div>
+            </div>
+            <div class="stat-card stat-forest">
+                <div class="stat-card-top">
+                    <div class="stat-label">Events / Registrations</div>
+                    <span class="icon-well icon-well-forest">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${report.totalEvents + ' / ' + report.totalConfirmedRegistrations}">0</div>
+                <div class="stat-sub">Live Activity</div>
+            </div>
+            <div class="stat-card stat-forest">
+                <div class="stat-card-top">
+                    <div class="stat-label">Overall Attendance</div>
+                    <span class="icon-well icon-well-sage">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${report.overallAttendancePercentage + '%'}">0%</div>
+                <div class="stat-sub" th:text="${report.totalPresent + ' total present'}">0 present</div>
+            </div>
+        </div>
+
+        <div class="grid grid-2">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Recent Events</strong>
+                    <a th:href="@{/admin/events}" class="btn btn-outline btn-sm">All Events</a>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Event</th><th>Club</th><th>Status</th><th>Regs</th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(recentEvents)}"><td colspan="4" style="text-align:center;color:var(--color-muted);">No events yet.</td></tr>
+                        <tr th:each="ev : ${recentEvents}">
+                            <td><strong th:text="${ev.title}">Title</strong></td>
+                            <td th:text="${ev.club.name}">Club</td>
+                            <td><span class="badge badge-burgundy" th:text="${ev.status.displayName}">Status</span></td>
+                            <td th:text="${ev.confirmedCount + ' / ' + ev.maxCapacity}">0</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <strong>Recent Security &amp; Admin Audit Logs</strong>
+                    <a th:href="@{/admin/audit-logs}" class="btn btn-outline btn-sm">Full Audit Log</a>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead><tr><th>Action</th><th>Actor</th><th>Time</th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(recentAuditLogs)}"><td colspan="3" style="text-align:center;color:var(--color-muted);">No logs yet.</td></tr>
+                        <tr th:each="log : ${recentAuditLogs}">
+                            <td><code th:text="${log.action}">ACTION</code></td>
+                            <td th:text="${log.actorEmail ?: 'system'}">actor</td>
+                            <td th:text="${#temporals.format(log.createdAt, 'dd MMM HH:mm')}">time</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

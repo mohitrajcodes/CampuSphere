@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Platform Reports')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('ADMIN', 'reports')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Institutional Analytics</span>
+                <h1 style="font-size:1.75rem;">Platform, Club &amp; Event Reports</h1>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+                <a th:href="@{/admin/reports/export(scope='platform', format='pdf', fromDate=${fromDate}, toDate=${toDate})}" class="btn btn-primary btn-sm">Platform PDF</a>
+                <a th:href="@{/admin/reports/export(scope='platform', format='xlsx', fromDate=${fromDate}, toDate=${toDate})}" class="btn btn-outline btn-sm">Platform Excel</a>
+                <a th:href="@{/admin/reports/export(scope='platform', format='csv', fromDate=${fromDate}, toDate=${toDate})}" class="btn btn-outline btn-sm">Platform CSV</a>
+            </div>
+        </div>
+
+        <form th:action="@{/admin/reports}" method="get" class="panel-soft" style="margin-bottom:1.6rem;">
+            <div class="grid grid-5" style="align-items:end;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Club Filter</label>
+                    <select name="clubId" class="form-control">
+                        <option value="">All Clubs</option>
+                        <option th:each="c : ${clubs}" th:value="${c.id}" th:text="${c.name}" th:selected="${selectedClubId == c.id}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Event Filter</label>
+                    <select name="eventId" class="form-control">
+                        <option value="">Select Event (Optional)</option>
+                        <option th:each="e : ${events}" th:value="${e.id}" th:text="${e.title}" th:selected="${selectedEventId == e.id}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Stage</label>
+                    <select name="stage" class="form-control">
+                        <option value="">Auto</option>
+                        <option th:each="st : ${stages}" th:value="${st}" th:text="${st.displayName}" th:selected="${selectedStage == st}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">From Date</label>
+                    <input type="date" name="fromDate" th:value="${fromDate}" class="form-control"/>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">To Date</label>
+                    <input type="date" name="toDate" th:value="${toDate}" class="form-control"/>
+                </div>
+            </div>
+            <div style="margin-top:1rem;display:flex;gap:0.5rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Apply Report Filters</button>
+                <a th:href="@{/admin/reports}" class="btn btn-outline btn-sm">Reset</a>
+            </div>
+        </form>
+
+        <div class="grid grid-4" style="margin-bottom:1.6rem;">
+            <div class="stat-card"><div class="stat-label">Active Clubs</div><div class="stat-value" th:text="${platformReport.totalActiveClubs + ' / ' + platformReport.totalClubs}">0</div></div>
+            <div class="stat-card"><div class="stat-label">Registered Students</div><div class="stat-value" th:text="${platformReport.totalStudents}">0</div></div>
+            <div class="stat-card"><div class="stat-label">Confirmed Registrations</div><div class="stat-value" th:text="${platformReport.totalConfirmedRegistrations}">0</div></div>
+            <div class="stat-card"><div class="stat-label">Attendance Rate</div><div class="stat-value" th:text="${platformReport.overallAttendancePercentage + '%'}">0%</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:1.6rem;">
+            <div class="card-header"><strong>Club-Wise Participation Comparison</strong></div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Club</th><th>Events Organized</th><th>Confirmed Registrations</th><th>Present Attendance</th><th>Participation Share</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(platformReport.clubComparisons)}"><td colspan="5" style="text-align:center;color:var(--color-muted);">No clubs available.</td></tr>
+                    <tr th:each="cc : ${platformReport.clubComparisons}">
+                        <td><strong th:text="${cc.clubName}">Club</strong></td>
+                        <td th:text="${cc.eventCount}">0</td>
+                        <td th:text="${cc.confirmedRegistrations}">0</td>
+                        <td th:text="${cc.presentCount}">0</td>
+                        <td style="min-width:160px;">
+                            <div class="capacity-bar" style="margin-top:0;">
+                                <div class="capacity-fill"
+                                     th:style="'width:' + (${platformReport.totalConfirmedRegistrations > 0} ? (${cc.confirmedRegistrations} * 100 / ${platformReport.totalConfirmedRegistrations}) : 0) + '%'"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" th:if="${clubReport != null}" style="margin-bottom:1.6rem;">
+            <div class="card-header">
+                <strong th:text="${'Club Report: ' + clubReport.clubName}">Club Report</strong>
+                <div style="display:flex;gap:0.45rem;">
+                    <a th:href="@{/admin/reports/export(scope='club', format='pdf', clubId=${clubReport.clubId}, fromDate=${fromDate}, toDate=${toDate})}" class="btn btn-primary btn-sm">PDF</a>
+                    <a th:href="@{/admin/reports/export(scope='club', format='xlsx', clubId=${clubReport.clubId}, fromDate=${fromDate}, toDate=${toDate})}" class="btn btn-outline btn-sm">Excel</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <p>Events: <strong th:text="${clubReport.totalEvents}">0</strong> | Confirmed: <strong th:text="${clubReport.confirmedRegistrations}">0</strong> | Attendance: <strong th:text="${clubReport.attendancePercentage + '%'}">0%</strong></p>
+            </div>
+        </div>
+
+        <div class="card" th:if="${eventReport != null}">
+            <div class="card-header">
+                <strong th:text="${'Event Report: ' + eventReport.eventTitle + ' (' + eventReport.stage.displayName + ')'}">Event Report</strong>
+                <div style="display:flex;gap:0.45rem;">
+                    <a th:href="@{/admin/reports/export(scope='event', format='pdf', eventId=${eventReport.eventId}, stage=${eventReport.stage})}" class="btn btn-primary btn-sm">PDF</a>
+                    <a th:href="@{/admin/reports/export(scope='event', format='xlsx', eventId=${eventReport.eventId}, stage=${eventReport.stage})}" class="btn btn-outline btn-sm">Excel</a>
+                    <a th:href="@{/admin/reports/export(scope='event', format='csv', eventId=${eventReport.eventId}, stage=${eventReport.stage})}" class="btn btn-outline btn-sm">CSV</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <p>Confirmed: <strong th:text="${eventReport.confirmedRegistrations + ' / ' + eventReport.maxCapacity}">0</strong> | Present: <strong th:text="${eventReport.presentCount}">0</strong> | Attendance: <strong th:text="${eventReport.attendancePercentage + '%'}">0%</strong></p>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

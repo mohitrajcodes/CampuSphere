@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Student Registration')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="auth-split-shell">
+    <div class="auth-split-card">
+        <div class="auth-brand-pane">
+            <div>
+                <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:2rem;">
+                    <img th:src="@{/images/logo.svg}" alt="CampuSphere" width="42" height="42"/>
+                    <div>
+                        <strong style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.15rem;display:block;color:var(--color-text);">CampuSphere</strong>
+                        <span style="font-size:0.7rem;color:var(--color-burgundy);text-transform:uppercase;letter-spacing:0.08em;font-weight:700;">BCET Student Onboarding</span>
+                    </div>
+                </div>
+                <h2>Join every workshop, hackathon &amp; campus fest at BCET.</h2>
+                <p style="color:var(--color-muted);font-size:0.92rem;line-height:1.65;">
+                    Create your verified student account to reserve seats, download event passes, and track your verified participation history.
+                </p>
+
+                <div class="auth-feature-list">
+                    <div class="auth-feature-item">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Unique institutional registration pass (CS-2026-EVT)</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Real-time notifications for schedule updates &amp; reminders</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Complete attendance &amp; participation history</span>
+                    </div>
+                </div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--color-muted);margin-top:2rem;">
+                Exclusively for Bengal College of Engineering and Technology
+            </div>
+        </div>
+
+        <div class="auth-form-pane">
+            <span class="section-eyebrow">Student Account</span>
+            <h1 style="font-size:1.65rem;margin-bottom:0.35rem;">Create Your Student Account</h1>
+            <p style="font-size:0.88rem;color:var(--color-muted);margin-bottom:1.25rem;">
+                Complete your academic details to get started.
+            </p>
+
+            <div th:if="${allowedDomains != null and !allowedDomains.isBlank()}" class="alert alert-info">
+                <span>Allowed email domains: <strong th:text="${allowedDomains}">domain</strong></span>
+            </div>
+
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <form th:action="@{/auth/register}" th:object="${studentForm}" method="post">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label class="form-label" for="fullName">Full Name *</label>
+                        <input id="fullName" type="text" th:field="*{fullName}" class="form-control" required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="email">College Email Address *</label>
+                        <input id="email" type="email" th:field="*{email}" class="form-control" required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="studentId">Student ID / Roll Number *</label>
+                        <input id="studentId" type="text" th:field="*{studentId}" class="form-control" required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('studentId')}" th:errors="*{studentId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="department">Department *</label>
+                        <input id="department" type="text" th:field="*{department}" class="form-control" placeholder="e.g. CSE, ECE, IT, ME, CE, EE" required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('department')}" th:errors="*{department}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="academicYear">Academic Year *</label>
+                        <select id="academicYear" th:field="*{academicYear}" class="form-control" required>
+                            <option value="">Select Year</option>
+                            <option value="1">1st Year</option>
+                            <option value="2">2nd Year</option>
+                            <option value="3">3rd Year</option>
+                            <option value="4">4th Year</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('academicYear')}" th:errors="*{academicYear}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="semester">Semester *</label>
+                        <select id="semester" th:field="*{semester}" class="form-control" required>
+                            <option value="">Select Semester</option>
+                            <option th:each="s : ${#numbers.sequence(1, 8)}" th:value="${s}" th:text="'Semester ' + ${s}"></option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('semester')}" th:errors="*{semester}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="phone">Phone Number</label>
+                        <input id="phone" type="text" th:field="*{phone}" class="form-control"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="password">Password (min 8 chars) *</label>
+                        <input id="password" type="password" th:field="*{password}" class="form-control" data-toggle-password required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="confirmPassword">Confirm Password *</label>
+                        <input id="confirmPassword" type="password" th:field="*{confirmPassword}" class="form-control" data-toggle-password required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:0.5rem;">Register Student Account</button>
+            </form>
+
+            <p style="font-size:0.86rem;color:var(--color-muted);text-align:center;margin-top:1.25rem;">
+                Already registered? <a th:href="@{/auth/login}" style="color:var(--color-burgundy);font-weight:700;">Sign in here</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

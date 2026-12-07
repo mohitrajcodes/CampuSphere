@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Club & Event Reports')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('COORDINATOR', 'reports')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow" th:text="${club.name}">Club</span>
+                <h1 style="font-size:1.75rem;">Club &amp; Event Analytics</h1>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+                <a th:href="@{/coordinator/reports/club/export(format='pdf', fromDate=${fromDate}, toDate=${toDate})}" class="btn btn-primary btn-sm">Club PDF</a>
+                <a th:href="@{/coordinator/reports/club/export(format='xlsx', fromDate=${fromDate}, toDate=${toDate})}" class="btn btn-outline btn-sm">Club Excel</a>
+            </div>
+        </div>
+
+        <form th:action="@{/coordinator/reports}" method="get" class="panel-soft" style="margin-bottom:1.6rem;">
+            <div class="grid grid-4" style="align-items:end;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Select Event</label>
+                    <select name="eventId" class="form-control">
+                        <option th:each="ev : ${clubEvents}" th:value="${ev.id}" th:text="${ev.title}" th:selected="${selectedEventId == ev.id}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Reporting Stage</label>
+                    <select name="stage" class="form-control">
+                        <option value="">Auto-Detect Stage</option>
+                        <option th:each="st : ${stages}" th:value="${st}" th:text="${st.displayName}" th:selected="${selectedStage == st}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">From Date</label>
+                    <input type="date" name="fromDate" th:value="${fromDate}" class="form-control"/>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">To Date</label>
+                    <input type="date" name="toDate" th:value="${toDate}" class="form-control"/>
+                </div>
+            </div>
+            <div style="margin-top:0.95rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Generate Report</button>
+            </div>
+        </form>
+
+        <div class="grid grid-4" style="margin-bottom:1.75rem;">
+            <div class="stat-card">
+                <div class="stat-label">Club Events</div>
+                <div class="stat-value" th:text="${clubReport.totalEvents}">0</div>
+                <div class="stat-sub" th:text="${clubReport.completedEvents + ' completed'}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Confirmed Registrations</div>
+                <div class="stat-value" th:text="${clubReport.confirmedRegistrations}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Present</div>
+                <div class="stat-value" th:text="${clubReport.totalPresent}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Club Attendance %</div>
+                <div class="stat-value" th:text="${clubReport.attendancePercentage + '%'}">0%</div>
+            </div>
+        </div>
+
+        <div class="card" th:if="${eventReport != null}">
+            <div class="card-header">
+                <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+                    <strong th:text="${eventReport.eventTitle}">Event</strong>
+                    <span class="badge badge-forest" th:text="${eventReport.stage.displayName}">Stage</span>
+                </div>
+                <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                    <a th:href="@{'/coordinator/reports/event/' + ${eventReport.eventId} + '/export'(format='pdf', stage=${eventReport.stage})}" class="btn btn-primary btn-sm">Event PDF</a>
+                    <a th:href="@{'/coordinator/reports/event/' + ${eventReport.eventId} + '/export'(format='xlsx', stage=${eventReport.stage})}" class="btn btn-outline btn-sm">Event Excel</a>
+                    <a th:href="@{'/coordinator/reports/event/' + ${eventReport.eventId} + '/export'(format='csv', stage=${eventReport.stage})}" class="btn btn-outline btn-sm">CSV</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="grid grid-4" style="margin-bottom:1.6rem;">
+                    <div class="stat-card"><div class="stat-label">Confirmed / Max</div><div class="stat-value" th:text="${eventReport.confirmedRegistrations + ' / ' + eventReport.maxCapacity}">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Cancelled</div><div class="stat-value" th:text="${eventReport.cancelledRegistrations}">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Present / Absent</div><div class="stat-value" th:text="${eventReport.presentCount + ' / ' + eventReport.absentCount}">0</div></div>
+                    <div class="stat-card"><div class="stat-label">Attendance %</div><div class="stat-value" th:text="${eventReport.attendancePercentage + '%'}">0%</div></div>
+                </div>
+
+                <div class="grid grid-2">
+                    <div>
+                        <h4 style="margin-bottom:0.75rem;">Department-wise Participation</h4>
+                        <table class="data-table">
+                            <thead><tr><th>Department</th><th>Confirmed</th></tr></thead>
+                            <tbody>
+                            <tr th:each="entry : ${eventReport.departmentBreakdown}">
+                                <td th:text="${entry.key}">Dept</td>
+                                <td th:text="${entry.value}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div>
+                        <h4 style="margin-bottom:0.75rem;">Academic-Year Participation</h4>
+                        <table class="data-table">
+                            <thead><tr><th>Academic Year</th><th>Confirmed</th></tr></thead>
+                            <tbody>
+                            <tr th:each="entry : ${eventReport.academicYearBreakdown}">
+                                <td th:text="'Year ' + ${entry.key}">Year</td>
+                                <td th:text="${entry.value}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

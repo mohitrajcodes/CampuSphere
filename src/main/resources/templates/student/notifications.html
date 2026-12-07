@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Notifications')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container section-sm">
+    <div class="dashboard-topbar">
+        <div>
+            <span class="section-eyebrow">Inbox</span>
+            <h1 style="font-size:1.75rem;">Notifications</h1>
+        </div>
+        <form th:action="@{/notifications/read-all}" method="post">
+            <button type="submit" class="btn btn-outline btn-sm">Mark All as Read</button>
+        </form>
+    </div>
+
+    <div class="empty-state" th:if="${notificationsPage.isEmpty()}">
+        <p>You have no notifications yet.</p>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:0.9rem;" th:if="${!notificationsPage.isEmpty()}">
+        <div class="card" th:each="n : ${notificationsPage.content}">
+            <div class="card-body" style="display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;">
+                <div>
+                    <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.35rem;flex-wrap:wrap;">
+                        <span class="badge badge-burgundy" th:text="${n.type.displayName}">Type</span>
+                        <span th:if="${!n.read}" class="badge badge-forest">Unread</span>
+                        <small style="color:var(--color-muted);" th:text="${#temporals.format(n.createdAt, 'dd MMM yyyy HH:mm')}">Time</small>
+                    </div>
+                    <h3 style="font-size:1.05rem;margin-bottom:0.25rem;" th:text="${n.title}">Title</h3>
+                    <p style="font-size:0.9rem;color:var(--color-muted);" th:text="${n.message}">Message</p>
+                </div>
+                <div style="display:flex;gap:0.5rem;">
+                    <a th:if="${n.referenceUrl != null}" th:href="${n.referenceUrl}" class="btn btn-outline btn-sm">Open</a>
+                    <form th:if="${!n.read}" th:action="@{'/notifications/' + ${n.id} + '/read'}" method="post">
+                        <button type="submit" class="btn btn-primary btn-sm">Mark Read</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

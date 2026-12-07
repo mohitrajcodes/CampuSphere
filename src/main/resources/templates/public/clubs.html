@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('BCET Clubs')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<section class="section-sm">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">Campus Organizations</span>
+                <h1 class="section-title">BCET Student Clubs</h1>
+                <p class="section-desc">Configured for up to <span th:text="${maxClubs}">5</span> official BCET clubs managed by verified Chief Coordinators.</p>
+            </div>
+            <a th:href="@{/clubs/register}" class="btn btn-primary">Register Your Club</a>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(clubs)}">
+            <h3 style="margin-bottom:0.45rem;">No Active Clubs Configured Yet</h3>
+            <p style="margin-bottom:1.1rem;">Clubs are added dynamically through Chief Coordinator onboarding and Super Admin approval.</p>
+            <a th:href="@{/clubs/register}" class="btn btn-secondary">Submit Club Onboarding Request</a>
+        </div>
+
+        <div class="grid grid-3" th:if="${!#lists.isEmpty(clubs)}">
+            <div class="card card-hover club-card" th:each="club : ${clubs}">
+                <div class="club-card-banner"></div>
+                <div class="card-body" style="display:flex;flex-direction:column;flex:1;">
+                    <div class="club-logo-wrap">
+                        <img th:if="${club.logoPath != null}" th:src="@{'/uploads/' + ${club.logoPath}}" th:alt="${club.name}" class="club-logo"/>
+                        <div th:if="${club.logoPath == null}" class="club-logo-fallback" th:text="${#strings.substring(club.name, 0, 1)}">C</div>
+                        <span class="badge badge-forest">Active</span>
+                    </div>
+                    <h3 style="font-size:1.15rem;margin-bottom:0.4rem;" th:text="${club.name}">Club Name</h3>
+                    <p style="color:var(--color-muted);font-size:0.89rem;margin-bottom:1rem;line-height:1.58;" th:text="${club.shortDescription}">Desc</p>
+                    <div style="font-size:0.82rem;color:var(--color-muted);margin-bottom:1.15rem;">
+                        Chief Coordinator: <strong style="color:var(--color-text);" th:text="${club.chiefCoordinatorName}">Coordinator</strong>
+                    </div>
+                    <div style="margin-top:auto;display:flex;gap:0.6rem;">
+                        <a th:href="@{'/clubs/' + ${club.slug}}" class="btn btn-outline btn-sm" style="flex:1;">Explore Club</a>
+                        <a th:href="@{/events(clubId=${club.id})}" class="btn btn-primary btn-sm" style="flex:1;">View Events</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Participants & Attendance')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('COORDINATOR', 'events')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Participant &amp; Attendance Management</span>
+                <h1 style="font-size:1.65rem;" th:text="${event.title}">Event</h1>
+                <p style="font-size:0.86rem;color:var(--color-muted);">
+                    <span th:text="${#temporals.format(event.eventDate, 'dd MMM yyyy')}">Date</span> &bull;
+                    <span th:text="${event.venue}">Venue</span> &bull;
+                    Confirmed: <strong th:text="${summary.confirmedRegistrations + ' / ' + summary.maxCapacity}">0</strong>
+                </p>
+            </div>
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+                <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+                <a th:href="@{'/coordinator/events/' + ${event.id} + '/participants/export'(format='csv', search=${search}, department=${department}, academicYear=${academicYear}, registrationStatus=${registrationStatus}, attendanceStatus=${attendanceStatus})}"
+                   class="btn btn-outline btn-sm">Export CSV</a>
+                <a th:href="@{'/coordinator/events/' + ${event.id} + '/participants/export'(format='xlsx')}" class="btn btn-outline btn-sm">Export Excel</a>
+                <a th:href="@{'/coordinator/events/' + ${event.id} + '/participants/export'(format='pdf')}" class="btn btn-primary btn-sm">Export PDF</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="grid grid-4" style="margin-bottom:1.6rem;">
+            <div class="stat-card">
+                <div class="stat-label">Confirmed</div>
+                <div class="stat-value" th:text="${summary.confirmedRegistrations}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Present</div>
+                <div class="stat-value" style="color:var(--color-forest);" th:text="${summary.presentCount}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Absent</div>
+                <div class="stat-value" th:text="${summary.absentCount}">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Attendance Rate</div>
+                <div class="stat-value" th:text="${summary.attendancePercentage + '%'}">0%</div>
+            </div>
+        </div>
+
+        <form th:action="@{'/coordinator/events/' + ${event.id} + '/participants'}" method="get" class="panel-soft" style="margin-bottom:1.35rem;">
+            <div class="grid grid-5" style="align-items:end;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Search</label>
+                    <input type="text" name="search" class="form-control" th:value="${search}" placeholder="Name, ID, Ref..."/>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Department</label>
+                    <input type="text" name="department" class="form-control" th:value="${department}" placeholder="e.g. CSE"/>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Year</label>
+                    <select name="academicYear" class="form-control">
+                        <option value="">All Years</option>
+                        <option th:each="y : ${#numbers.sequence(1,4)}" th:value="${y}" th:text="'Year ' + ${y}" th:selected="${academicYear == y}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Reg Status</label>
+                    <select name="registrationStatus" class="form-control">
+                        <option value="">All</option>
+                        <option th:each="rs : ${registrationStatuses}" th:value="${rs}" th:text="${rs.displayName}" th:selected="${registrationStatus == rs}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label">Attendance</label>
+                    <select name="attendanceStatus" class="form-control">
+                        <option value="">All</option>
+                        <option th:each="as : ${attendanceStatuses}" th:value="${as}" th:text="${as.displayName}" th:selected="${attendanceStatus == as}"></option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top:0.95rem;display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary btn-sm">Filter Participants</button>
+                <a th:href="@{'/coordinator/events/' + ${event.id} + '/participants'}" class="btn btn-outline btn-sm">Clear</a>
+                <a th:href="@{'/coordinator/events/' + ${event.id} + '/participants'(sortDir=${sortDir == 'desc' ? 'asc' : 'desc'})}" class="btn btn-ghost btn-sm">
+                    Sort Date: <span th:text="${sortDir == 'desc' ? 'Newest First' : 'Oldest First'}">Newest</span>
+                </a>
+            </div>
+        </form>
+
+        <div class="empty-state" th:if="${participantsPage.isEmpty()}">
+            <p>No participants match the current filters.</p>
+        </div>
+
+        <div class="card" th:if="${!participantsPage.isEmpty()}">
+            <form id="bulkAttendanceForm" th:action="@{'/coordinator/events/' + ${event.id} + '/attendance/bulk'}" method="post">
+                <div class="card-header">
+                    <strong>Registered Participants</strong>
+                    <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+                        <select name="status" class="form-control" style="width:auto;padding:0.4rem 0.7rem;">
+                            <option value="PRESENT">Mark Selected Present</option>
+                            <option value="ABSENT">Mark Selected Absent</option>
+                            <option value="NOT_MARKED">Reset to Not Marked</option>
+                        </select>
+                        <button type="submit" class="btn btn-secondary btn-sm">Apply Bulk Action</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th><input type="checkbox" id="selectAllParticipants"/></th>
+                        <th>Reference</th>
+                        <th>Student</th>
+                        <th>Dept / Year</th>
+                        <th>Registered At</th>
+                        <th>Reg Status</th>
+                        <th>Attendance</th>
+                        <th>Quick Mark</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${participantsPage.content}">
+                        <td>
+                            <input type="checkbox" form="bulkAttendanceForm" name="registrationIds"
+                                   th:value="${p.registrationId}" class="participant-checkbox"
+                                   th:disabled="${p.registrationStatus.name() != 'CONFIRMED'}"/>
+                        </td>
+                        <td><code th:text="${p.registrationReference}">CS</code></td>
+                        <td>
+                            <strong th:text="${p.studentName}">Name</strong><br/>
+                            <small style="color:var(--color-muted);" th:text="${p.studentId + ' • ' + p.email}">ID</small>
+                        </td>
+                        <td th:text="${p.department + ' (Yr ' + p.academicYear + ')'}">CSE</td>
+                        <td th:text="${#temporals.format(p.registeredAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                        <td>
+                            <span class="badge" th:classappend="${p.registrationStatus.name() == 'CONFIRMED' ? 'badge-forest' : 'badge-red'}"
+                                  th:text="${p.registrationStatus.displayName}">Confirmed</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${p.attendanceStatus.name() == 'PRESENT' ? 'badge-forest' : (p.attendanceStatus.name() == 'ABSENT' ? 'badge-red' : 'badge-neutral')}"
+                                  th:text="${p.attendanceStatus.displayName}">Not Marked</span>
+                            <div th:if="${p.markedByName != null}" style="font-size:0.72rem;color:var(--color-muted);margin-top:0.2rem;">
+                                By <span th:text="${p.markedByName}">Coord</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div th:if="${p.registrationStatus.name() == 'CONFIRMED'}" style="display:flex;gap:0.35rem;">
+                                <form th:action="@{'/coordinator/events/' + ${event.id} + '/attendance'}" method="post">
+                                    <input type="hidden" name="registrationId" th:value="${p.registrationId}"/>
+                                    <input type="hidden" name="status" value="PRESENT"/>
+                                    <button type="submit" class="btn btn-secondary btn-sm">Present</button>
+                                </form>
+                                <form th:action="@{'/coordinator/events/' + ${event.id} + '/attendance'}" method="post">
+                                    <input type="hidden" name="registrationId" th:value="${p.registrationId}"/>
+                                    <input type="hidden" name="status" value="ABSENT"/>
+                                    <button type="submit" class="btn btn-outline btn-sm">Absent</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" th:if="${participantsPage.totalPages > 1}" style="padding-bottom:1.35rem;">
+                <a th:each="i : ${#numbers.sequence(0, participantsPage.totalPages - 1)}"
+                   th:href="@{'/coordinator/events/' + ${event.id} + '/participants'(page=${i}, search=${search}, department=${department}, academicYear=${academicYear}, registrationStatus=${registrationStatus}, attendanceStatus=${attendanceStatus}, sortDir=${sortDir})}"
+                   th:text="${i + 1}"
+                   th:classappend="${i == participantsPage.number} ? ' active'"
+                   class="page-link">1</a>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

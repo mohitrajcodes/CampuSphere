@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('My Registrations')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('STUDENT', 'registrations')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Participation &amp; Attendance</span>
+                <h1 style="font-size:1.75rem;">My Registrations &amp; History</h1>
+            </div>
+            <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(registrations)}">
+            <h3 style="margin-bottom:0.5rem;">No Event Registrations Yet</h3>
+            <p style="margin-bottom:1.1rem;">Explore published BCET events and reserve your seat.</p>
+            <a th:href="@{/events}" class="btn btn-primary">Explore Events</a>
+        </div>
+
+        <div class="card" th:if="${!#lists.isEmpty(registrations)}">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Event</th>
+                        <th>Club</th>
+                        <th>Date &amp; Venue</th>
+                        <th>Status</th>
+                        <th>Attendance</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="reg : ${registrations}">
+                        <td><code th:text="${reg.registrationReference}">CS-2026</code></td>
+                        <td>
+                            <a th:href="@{'/events/' + ${reg.event.id}}" style="font-weight:700;color:var(--color-burgundy);" th:text="${reg.event.title}">Event</a>
+                        </td>
+                        <td th:text="${reg.event.club.name}">Club</td>
+                        <td>
+                            <span th:text="${#temporals.format(reg.event.eventDate, 'dd MMM yyyy')}">Date</span><br/>
+                            <small style="color:var(--color-muted);" th:text="${reg.event.venue}">Venue</small>
+                        </td>
+                        <td>
+                            <span class="badge" th:classappend="${reg.status.name() == 'CONFIRMED' ? 'badge-forest' : 'badge-red'}"
+                                  th:text="${reg.status.displayName}">Confirmed</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:with="att=${reg.attendance != null ? reg.attendance.status.name() : 'NOT_MARKED'}"
+                                  th:classappend="${att == 'PRESENT' ? 'badge-forest' : (att == 'ABSENT' ? 'badge-red' : 'badge-neutral')}"
+                                  th:text="${reg.attendance != null ? reg.attendance.status.displayName : 'Not Marked'}">Not Marked</span>
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                                <a th:href="@{'/student/registrations/' + ${reg.id}}" class="btn btn-outline btn-sm">Pass Details</a>
+                                <form th:if="${reg.status.name() == 'CONFIRMED' and reg.event.status.name() != 'COMPLETED' and reg.event.status.name() != 'CANCELLED' and reg.event.status.name() != 'ONGOING'}"
+                                      th:action="@{'/student/registrations/' + ${reg.id} + '/cancel'}"
+                                      method="post"
+                                      data-confirm="Are you sure you want to cancel this registration?">
+                                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

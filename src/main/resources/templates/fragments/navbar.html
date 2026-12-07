@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header class="site-navbar" th:fragment="navbar">
+    <div class="container navbar-inner">
+        <a th:href="@{/}" class="brand-link" aria-label="CampuSphere Home">
+            <img th:src="@{/images/campussphere-brand.png}" alt="CampuSphere — One Campus. A World of Experiences." class="brand-logo-img"/>
+        </a>
+
+        <nav class="nav-links" id="primaryNavLinks" aria-label="Main Navigation">
+            <a th:href="@{/}" class="nav-link">Home</a>
+            <a th:href="@{/events}" class="nav-link">Explore Events</a>
+            <a th:href="@{/clubs}" class="nav-link">Clubs</a>
+            <a th:href="@{/about}" class="nav-link">About</a>
+            <a th:href="@{/contact}" class="nav-link">Contact</a>
+        </nav>
+
+        <div class="nav-actions" id="primaryNavActions">
+            <th:block sec:authorize="!isAuthenticated()">
+                <a th:href="@{/auth/login}" class="btn btn-outline btn-sm">Login</a>
+                <a th:href="@{/auth/register}" class="btn btn-primary btn-sm">Register</a>
+            </th:block>
+
+            <th:block sec:authorize="isAuthenticated()">
+                <a th:href="@{/notifications}" class="btn btn-ghost btn-sm" title="Notifications">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                    </svg>
+                    <span>Notifications</span>
+                    <span class="badge badge-burgundy" th:if="${unreadNotifications > 0}" th:text="${unreadNotifications}">0</span>
+                </a>
+                <a sec:authorize="hasRole('SUPER_ADMIN')" th:href="@{/admin/dashboard}" class="btn btn-secondary btn-sm">Admin Dashboard</a>
+                <a sec:authorize="hasRole('CLUB_COORDINATOR')" th:href="@{/coordinator/dashboard}" class="btn btn-secondary btn-sm">SCO Dashboard</a>
+                <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}" class="btn btn-secondary btn-sm">Student Dashboard</a>
+                <form th:action="@{/auth/logout}" method="post" style="display:inline;">
+                    <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                </form>
+            </th:block>
+        </div>
+
+        <button type="button" class="mobile-toggle" id="mobileMenuToggle" aria-label="Toggle Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+    </div>
+</header>
+</body>
+</html>

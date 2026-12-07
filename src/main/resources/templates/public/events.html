@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Explore Events')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<section class="section-sm">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">BCET Event Directory</span>
+                <h1 class="section-title">Explore Campus Events</h1>
+                <p class="section-desc">Search and filter published events across all active BCET clubs.</p>
+            </div>
+        </div>
+
+        <form th:action="@{/events}" method="get" class="panel-soft" style="margin-bottom:2rem;">
+            <div class="grid grid-4" style="align-items:end;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="search">Search</label>
+                    <input type="text" id="search" name="search" class="form-control" th:value="${search}" placeholder="Title, venue, club..."/>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="category">Category</label>
+                    <select id="category" name="category" class="form-control">
+                        <option value="">All Categories</option>
+                        <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat.displayName}"
+                                th:selected="${selectedCategory == cat}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="clubId">Club</label>
+                    <select id="clubId" name="clubId" class="form-control">
+                        <option value="">All Active Clubs</option>
+                        <option th:each="club : ${clubs}" th:value="${club.id}" th:text="${club.name}"
+                                th:selected="${selectedClubId == club.id}"></option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label class="form-label" for="status">Status</label>
+                    <select id="status" name="status" class="form-control">
+                        <option value="">All Statuses</option>
+                        <option th:each="st : ${publicStatuses}" th:value="${st}" th:text="${st.displayName}"
+                                th:selected="${selectedStatus == st}"></option>
+                    </select>
+                </div>
+            </div>
+            <div style="margin-top:1.1rem;display:flex;gap:0.65rem;">
+                <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+                <a th:href="@{/events}" class="btn btn-outline btn-sm">Reset</a>
+            </div>
+        </form>
+
+        <div class="empty-state" th:if="${eventsPage.isEmpty()}">
+            <h3 style="margin-bottom:0.4rem;">No Matching Events Found</h3>
+            <p>Try clearing filters or check back as BCET clubs publish new events.</p>
+        </div>
+
+        <div class="grid grid-3" th:if="${!eventsPage.isEmpty()}">
+            <th:block th:each="ev : ${eventsPage.content}">
+                <div th:replace="~{fragments/event-card :: eventCard(${ev})}"></div>
+            </th:block>
+        </div>
+
+        <div class="pagination" th:if="${eventsPage.totalPages > 1}">
+            <a th:each="i : ${#numbers.sequence(0, eventsPage.totalPages - 1)}"
+               th:href="@{/events(page=${i}, search=${search}, category=${selectedCategory}, clubId=${selectedClubId}, status=${selectedStatus})}"
+               th:text="${i + 1}"
+               th:classappend="${i == eventsPage.number} ? ' active'"
+               class="page-link">1</a>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

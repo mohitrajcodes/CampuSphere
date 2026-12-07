@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(${club.name})}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<section class="section-sm">
+    <div class="container">
+        <div class="card" style="margin-bottom:2.1rem;">
+            <div class="club-card-banner" style="height:88px;"></div>
+            <div class="card-body" style="padding-top:0;">
+                <div style="display:flex;gap:1.4rem;align-items:flex-end;flex-wrap:wrap;margin-top:-42px;margin-bottom:1.15rem;position:relative;z-index:2;">
+                    <img th:if="${club.logoPath != null}" th:src="@{'/uploads/' + ${club.logoPath}}" th:alt="${club.name}"
+                         style="width:92px;height:92px;border-radius:14px;object-fit:cover;border:3px solid #fff;background:#fff;box-shadow:var(--shadow-xs);"/>
+                    <div th:if="${club.logoPath == null}" class="club-logo-fallback" style="width:92px;height:92px;font-size:2rem;border:3px solid #fff;"
+                         th:text="${#strings.substring(club.name, 0, 1)}">C</div>
+                    <div style="padding-bottom:0.2rem;">
+                        <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                            <h1 style="font-size:1.9rem;" th:text="${club.name}">Club Name</h1>
+                            <span class="badge badge-forest" th:text="${club.status.displayName}">Active</span>
+                        </div>
+                        <div style="font-size:0.86rem;color:var(--color-muted);margin-top:0.25rem;">
+                            Chief Coordinator: <strong style="color:var(--color-text);" th:text="${club.chiefCoordinatorName}">Name</strong> (<span th:text="${club.chiefCoordinatorEmail}">Email</span>)
+                        </div>
+                    </div>
+                </div>
+
+                <p style="color:var(--color-muted);margin-bottom:1.2rem;line-height:1.7;max-width:860px;" th:text="${club.description}">Description</p>
+
+                <div style="display:flex;gap:0.55rem;flex-wrap:wrap;">
+                    <a th:if="${club.websiteUrl != null}" th:href="${club.websiteUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Website</a>
+                    <a th:if="${club.instagramUrl != null}" th:href="${club.instagramUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Instagram</a>
+                    <a th:if="${club.linkedinUrl != null}" th:href="${club.linkedinUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">LinkedIn</a>
+                    <a th:if="${club.githubUrl != null}" th:href="${club.githubUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">GitHub</a>
+                    <a th:if="${club.otherSocialUrl != null}" th:href="${club.otherSocialUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Community Link</a>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" style="margin-bottom:1.25rem;">Club Events</h2>
+        <div class="empty-state" th:if="${#lists.isEmpty(clubEvents)}">
+            <p>This club has no published events yet.</p>
+        </div>
+        <div class="grid grid-3" th:if="${!#lists.isEmpty(clubEvents)}">
+            <th:block th:each="ev : ${clubEvents}">
+                <div th:replace="~{fragments/event-card :: eventCard(${ev})}"></div>
+            </th:block>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

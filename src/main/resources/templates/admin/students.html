@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Manage Students')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('ADMIN', 'students')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Directory</span>
+                <h1 style="font-size:1.75rem;">Registered BCET Students</h1>
+            </div>
+            <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+                <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+                <form th:action="@{/admin/students}" method="get" style="display:flex;gap:0.5rem;">
+                    <input type="text" name="search" th:value="${search}" class="form-control" placeholder="Search name, email, ID, dept..."/>
+                    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                </form>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="card">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Student ID</th>
+                        <th>Dept / Year</th>
+                        <th>Verification</th>
+                        <th>Account</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${studentsPage.isEmpty()}"><td colspan="6" style="text-align:center;color:var(--color-muted);">No students found.</td></tr>
+                    <tr th:each="s : ${studentsPage.content}">
+                        <td>
+                            <strong th:text="${s.fullName}">Name</strong><br/>
+                            <small style="color:var(--color-muted);" th:text="${s.email}">Email</small>
+                        </td>
+                        <td><code th:text="${s.studentProfile != null ? s.studentProfile.studentId : '-'}">ID</code></td>
+                        <td th:text="${s.studentProfile != null ? s.studentProfile.department + ' / Yr ' + s.studentProfile.academicYear : '-'}">Dept</td>
+                        <td>
+                            <span class="badge" th:classappend="${s.emailVerified ? 'badge-forest' : 'badge-champagne'}"
+                                  th:text="${s.emailVerified ? 'Verified' : 'Unverified'}">Ver</span>
+                        </td>
+                        <td>
+                            <span class="badge" th:classappend="${s.enabled ? 'badge-forest' : 'badge-red'}"
+                                  th:text="${s.enabled ? 'Enabled' : 'Disabled'}">Enabled</span>
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:0.4rem;">
+                                <form th:if="${!s.emailVerified}" th:action="@{'/admin/students/' + ${s.id} + '/verify'}" method="post">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Verify</button>
+                                </form>
+                                <form th:action="@{'/admin/students/' + ${s.id} + '/toggle-enabled'}" method="post">
+                                    <button type="submit" class="btn btn-outline btn-sm" th:text="${s.enabled ? 'Disable' : 'Enable'}">Toggle</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

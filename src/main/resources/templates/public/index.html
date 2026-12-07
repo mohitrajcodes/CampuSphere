@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Home')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<!-- INSTITUTIONAL SUB-HEADER BANNER -->
+<section style="padding:1.75rem 0 0;">
+    <div class="container">
+        <div class="panel-soft" style="display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;padding:1.65rem 2rem;background:#FCFBF8;">
+            <div style="max-width:680px;">
+                <span class="section-eyebrow">Institutional Platform &bull; One Campus. A World of Experiences.</span>
+                <h2 class="section-title" style="margin-bottom:0.45rem;font-size:1.55rem;">Built Exclusively for Bengal College of Engineering &amp; Technology</h2>
+                <p style="color:var(--color-muted);font-size:0.93rem;line-height:1.65;">
+                    CampuSphere unifies event discovery, verified student registration, club onboarding, attendance tracking, and institutional reporting under one secure platform.
+                </p>
+            </div>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                <a th:href="@{/about}" class="btn btn-primary">Learn More</a>
+                <a th:href="@{/contact}" class="btn btn-outline">Contact Admin</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 1. HERO SECTION -->
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div>
+            <h1 class="hero-title">Where Campus <span class="hero-title-accent">Connects.</span></h1>
+            <p class="hero-subtitle">
+                Discover events, connect with communities, and participate in everything happening at Bengal College of Engineering and Technology.
+            </p>
+            <div class="hero-cta">
+                <a th:href="@{/events}" class="btn btn-primary btn-lg">
+                    <span>Explore Events</span>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+                <a th:href="@{/auth/register}" class="btn btn-secondary btn-lg">Register Now</a>
+                <a th:href="@{/clubs/register}" class="btn btn-outline btn-lg">Register Your Club</a>
+            </div>
+            <div class="hero-trust">
+                <span class="hero-trust-item">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    Concurrency-Safe Seat Locking
+                </span>
+                <span class="hero-trust-item">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    Official BCET Club Governance
+                </span>
+                <span class="hero-trust-item">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    Verified Attendance &amp; Exports
+                </span>
+            </div>
+        </div>
+
+        <div class="hero-campus-panel">
+            <div class="hero-campus-header">
+                <div style="display:flex;align-items:center;gap:0.7rem;">
+                    <img th:src="@{/images/logo.svg}" alt="CampuSphere" width="34" height="34"/>
+                    <div>
+                        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.96rem;">BCET Campus Pulse</div>
+                        <div style="font-size:0.75rem;opacity:0.9;">Live Institutional Summary</div>
+                    </div>
+                </div>
+                <span class="badge badge-champagne">Live Portal</span>
+            </div>
+
+            <div class="hero-metrics-grid">
+                <div class="hero-metric-box">
+                    <div class="hero-metric-label">Active Clubs</div>
+                    <div class="hero-metric-val" th:text="${stats.activeClubs}">0</div>
+                </div>
+                <div class="hero-metric-box">
+                    <div class="hero-metric-label">Published Events</div>
+                    <div class="hero-metric-val" th:text="${stats.publishedEvents}">0</div>
+                </div>
+                <div class="hero-metric-box">
+                    <div class="hero-metric-label">BCET Students</div>
+                    <div class="hero-metric-val" th:text="${stats.registeredStudents}">0</div>
+                </div>
+                <div class="hero-metric-box">
+                    <div class="hero-metric-label">Confirmed Seats</div>
+                    <div class="hero-metric-val" th:text="${stats.confirmedRegistrations}">0</div>
+                </div>
+            </div>
+
+            <div class="hero-pass-strip">
+                <div>
+                    <div style="font-size:0.71rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--color-forest);">Instant Event Pass</div>
+                    <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:0.98rem;color:var(--color-text);margin-top:0.12rem;">CS-2026-EVT Reference System</div>
+                    <div style="font-size:0.8rem;color:var(--color-muted);">Real-time registration, attendance &amp; analytics</div>
+                </div>
+                <a th:href="@{/events}" class="btn btn-secondary btn-sm">Browse</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 2. UPCOMING FEATURED EVENTS -->
+<section class="section-sm">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">Featured &amp; Upcoming</span>
+                <h2 class="section-title">Upcoming Featured Events</h2>
+                <p class="section-desc">Live workshops, technical fests, seminars, and cultural showcases across BCET.</p>
+            </div>
+            <a th:href="@{/events}" class="btn btn-outline">Browse All Events</a>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(featuredEvents)}">
+            <h3 style="margin-bottom:0.45rem;">No Upcoming Events Published Yet</h3>
+            <p>Once BCET clubs publish upcoming events, they will appear here automatically.</p>
+        </div>
+
+        <div class="grid grid-3" th:if="${!#lists.isEmpty(featuredEvents)}">
+            <th:block th:each="ev : ${featuredEvents}">
+                <div th:replace="~{fragments/event-card :: eventCard(${ev})}"></div>
+            </th:block>
+        </div>
+    </div>
+</section>
+
+<!-- 3. EXPLORE ALL EVENTS BY CATEGORY -->
+<section class="section section-warm">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">Discover Campus Activities</span>
+                <h2 class="section-title">Explore Events by Category</h2>
+                <p class="section-desc">Browse across technical, cultural, sports, workshop, and seminar events.</p>
+            </div>
+            <a th:href="@{/events}" class="btn btn-outline btn-sm">View Full Directory</a>
+        </div>
+
+        <div class="category-grid" style="margin-bottom:2.1rem;">
+            <a th:each="cat : ${categories}"
+               th:href="@{/events(category=${cat.name()})}"
+               class="category-tile">
+                <span class="icon-well icon-well-forest">
+                    <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                    </svg>
+                </span>
+                <span th:text="${cat.displayName}">Category</span>
+            </a>
+        </div>
+
+        <div class="grid grid-3" th:if="${!#lists.isEmpty(allPreviewEvents)}">
+            <th:block th:each="ev : ${allPreviewEvents}">
+                <div th:replace="~{fragments/event-card :: eventCard(${ev})}"></div>
+            </th:block>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(allPreviewEvents)}">
+            <p>Published campus events will appear here for instant student discovery and registration.</p>
+        </div>
+    </div>
+</section>
+
+<!-- 4. DISCOVER BCET CLUBS -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">Student Communities</span>
+                <h2 class="section-title">Discover BCET Clubs</h2>
+                <p class="section-desc">Official student clubs onboarded and verified by the BCET CampuSphere administration.</p>
+            </div>
+            <a th:href="@{/clubs/register}" class="btn btn-secondary">Register Your Club</a>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(clubs)}">
+            <h3 style="margin-bottom:0.45rem;">Clubs Ready for Onboarding</h3>
+            <p style="margin-bottom:1.1rem;">Official BCET clubs have not been configured yet. Club Chief Coordinators can submit an onboarding request or the Super Admin can configure clubs.</p>
+            <a th:href="@{/clubs/register}" class="btn btn-primary">Submit Club Onboarding Request</a>
+        </div>
+
+        <div class="grid grid-3" th:if="${!#lists.isEmpty(clubs)}">
+            <div class="card card-hover club-card" th:each="club : ${clubs}">
+                <div class="club-card-banner"></div>
+                <div class="card-body" style="display:flex;flex-direction:column;flex:1;">
+                    <div class="club-logo-wrap">
+                        <img th:if="${club.logoPath != null}" th:src="@{'/uploads/' + ${club.logoPath}}" th:alt="${club.name}" class="club-logo"/>
+                        <div th:if="${club.logoPath == null}" class="club-logo-fallback" th:text="${#strings.substring(club.name, 0, 1)}">C</div>
+                        <span class="badge badge-forest">Active Club</span>
+                    </div>
+                    <h3 style="font-size:1.15rem;margin-bottom:0.4rem;" th:text="${club.name}">Club Name</h3>
+                    <p style="font-size:0.89rem;color:var(--color-muted);margin-bottom:1rem;line-height:1.58;" th:text="${club.shortDescription}">Short description</p>
+                    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:1.15rem;">
+                        <a th:if="${club.websiteUrl != null}" th:href="${club.websiteUrl}" target="_blank" rel="noopener noreferrer" class="badge badge-burgundy">Website</a>
+                        <a th:if="${club.instagramUrl != null}" th:href="${club.instagramUrl}" target="_blank" rel="noopener noreferrer" class="badge badge-champagne">Instagram</a>
+                        <a th:if="${club.linkedinUrl != null}" th:href="${club.linkedinUrl}" target="_blank" rel="noopener noreferrer" class="badge badge-sage">LinkedIn</a>
+                    </div>
+                    <div style="margin-top:auto;display:flex;gap:0.65rem;">
+                        <a th:href="@{'/clubs/' + ${club.slug}}" class="btn btn-outline btn-sm" style="flex:1;">Explore Club</a>
+                        <a th:href="@{/events(clubId=${club.id})}" class="btn btn-primary btn-sm" style="flex:1;">View Events</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. PLATFORM STATISTICS (REAL DB-BACKED) -->
+<section class="section-sm section-warm">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">Live Institutional Metrics</span>
+                <h2 class="section-title">CampuSphere in Real Numbers</h2>
+            </div>
+        </div>
+        <div class="grid grid-4">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div class="stat-label">Active BCET Clubs</div>
+                    <span class="icon-well icon-well-burgundy">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${stats.activeClubs}">0</div>
+                <div class="stat-sub">Verified &amp; Administered</div>
+            </div>
+            <div class="stat-card stat-forest">
+                <div class="stat-card-top">
+                    <div class="stat-label">Published Events</div>
+                    <span class="icon-well icon-well-forest">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${stats.publishedEvents}">0</div>
+                <div class="stat-sub">Across All Categories</div>
+            </div>
+            <div class="stat-card stat-champagne">
+                <div class="stat-card-top">
+                    <div class="stat-label">Registered Students</div>
+                    <span class="icon-well icon-well-champagne">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${stats.registeredStudents}">0</div>
+                <div class="stat-sub">Verified BCET Accounts</div>
+            </div>
+            <div class="stat-card stat-forest">
+                <div class="stat-card-top">
+                    <div class="stat-label">Confirmed Registrations</div>
+                    <span class="icon-well icon-well-sage">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${stats.confirmedRegistrations}">0</div>
+                <div class="stat-sub">Concurrency-Safe Seats</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 6. WHY CAMPUSPHERE (EDITORIAL SPLIT) -->
+<section class="section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">Built for Excellence</span>
+                <h2 class="section-title">Why CampuSphere?</h2>
+                <p class="section-desc">Designed exclusively for Bengal College of Engineering and Technology to replace scattered spreadsheets and forms.</p>
+            </div>
+        </div>
+        <div class="editorial-grid">
+            <div class="feature-flagship">
+                <div>
+                    <span class="badge badge-champagne" style="margin-bottom:1.1rem;">Core Reliability</span>
+                    <h3>Zero Overbooking Guarantee</h3>
+                    <p style="color:#F8F5EF;font-size:0.96rem;line-height:1.7;max-width:460px;">
+                        Database row-level pessimistic locking inside ACID transactions prevents duplicate entries and enforces strict capacity limits even when dozens of students compete for the final seat simultaneously.
+                    </p>
+                </div>
+                <div style="margin-top:2rem;display:flex;gap:0.65rem;flex-wrap:wrap;">
+                    <span class="badge badge-champagne">ACID Transactions</span>
+                    <span class="badge badge-champagne">Unique CS Reference IDs</span>
+                </div>
+            </div>
+
+            <div class="feature-stack">
+                <div class="feature-card-light">
+                    <span class="icon-well icon-well-burgundy">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                    </span>
+                    <div>
+                        <h3 style="font-size:1.12rem;margin-bottom:0.38rem;">Club-Scoped Administration</h3>
+                        <p style="font-size:0.89rem;color:var(--color-muted);line-height:1.62;">
+                            Each SCO Coordinator manages only their own club's events, participants, and attendance records—strictly enforced on the server and database query layer.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="feature-card-light">
+                    <span class="icon-well icon-well-forest">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </span>
+                    <div>
+                        <h3 style="font-size:1.12rem;margin-bottom:0.38rem;">Instant PDF, Excel &amp; CSV Reports</h3>
+                        <p style="font-size:0.89rem;color:var(--color-muted);line-height:1.62;">
+                            Generate pre-event, live, and post-event participation reports with department and academic-year breakdowns ready for institutional audits.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 7. UPCOMING ACTIVITIES TIMELINE -->
+<section class="section-sm section-warm">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <span class="section-eyebrow">Campus Schedule</span>
+                <h2 class="section-title">Timeline of Upcoming Activities</h2>
+            </div>
+            <a th:href="@{/events}" class="btn btn-outline btn-sm">Full Calendar</a>
+        </div>
+
+        <div class="timeline" th:if="${!#lists.isEmpty(featuredEvents)}">
+            <div class="timeline-item" th:each="ev : ${featuredEvents}">
+                <div class="timeline-date">
+                    <div class="timeline-day" th:text="${#temporals.format(ev.eventDate, 'dd')}">01</div>
+                    <div class="timeline-month" th:text="${#temporals.format(ev.eventDate, 'MMM')}">JAN</div>
+                </div>
+                <div style="flex:1;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                        <h4 style="font-size:1.05rem;" th:text="${ev.title}">Event</h4>
+                        <span class="badge badge-forest" th:text="${ev.status.displayName}">Open</span>
+                    </div>
+                    <p style="font-size:0.86rem;color:var(--color-muted);margin-top:0.28rem;">
+                        <strong style="color:var(--color-text);" th:text="${ev.club.name}">Club</strong> &bull;
+                        <span th:text="${#temporals.format(ev.startTime, 'HH:mm')} + ' - ' + ${#temporals.format(ev.endTime, 'HH:mm')}">Time</span> &bull;
+                        <span th:text="${ev.venue}">Venue</span>
+                    </p>
+                </div>
+                <a th:href="@{'/events/' + ${ev.id}}" class="btn btn-outline btn-sm">Details</a>
+            </div>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(featuredEvents)}">
+            <p>No upcoming activities scheduled right now.</p>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

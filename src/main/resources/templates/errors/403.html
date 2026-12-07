@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Access Denied')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<div class="auth-split-shell">
+    <div class="auth-card" style="text-align:center;">
+        <span class="badge badge-red" style="margin-bottom:1rem;">403 Forbidden</span>
+        <h1 style="margin-bottom:0.6rem;font-size:1.75rem;">Access Denied</h1>
+        <p style="color:var(--color-muted);margin-bottom:1.6rem;" th:text="${errorMessage ?: 'You do not have permission to access this resource.'}">Forbidden</p>
+        <a th:href="@{/}" class="btn btn-primary">Return Home</a>
+    </div>
+</div>
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

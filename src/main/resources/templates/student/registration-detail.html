@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Registration Confirmation')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('STUDENT', 'registrations')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Official Event Pass</span>
+                <h1 style="font-size:1.75rem;">Registration Confirmation</h1>
+            </div>
+            <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="card" style="max-width:740px;">
+            <div class="card-header" style="background:var(--grad-heritage);color:#FFFFFF;">
+                <strong>Official BCET Event Registration Pass</strong>
+                <span class="badge"
+                      th:classappend="${registration.status.name() == 'CONFIRMED' ? 'badge-solid-forest' : 'badge-red'}"
+                      th:text="${registration.status.displayName}">CONFIRMED</span>
+            </div>
+            <div class="card-body">
+                <div style="background:var(--color-surface);border:1px solid var(--color-champagne);border-radius:var(--radius-md);padding:1.15rem 1.35rem;margin-bottom:1.4rem;">
+                    <div style="font-size:0.74rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-burgundy);font-weight:800;">Registration Reference</div>
+                    <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.7rem;font-weight:800;color:var(--color-text);margin-top:0.2rem;" th:text="${registration.registrationReference}">CS-2026-EVT-000001</div>
+                </div>
+
+                <div class="grid grid-2" style="gap:0.95rem;font-size:0.92rem;margin-bottom:1.65rem;">
+                    <div><strong>Event:</strong> <span th:text="${registration.event.title}">Event</span></div>
+                    <div><strong>Organizing Club:</strong> <span th:text="${registration.event.club.name}">Club</span></div>
+                    <div><strong>Date:</strong> <span th:text="${#temporals.format(registration.event.eventDate, 'dd MMM yyyy')}">Date</span></div>
+                    <div><strong>Time:</strong> <span th:text="${#temporals.format(registration.event.startTime, 'HH:mm')} + ' - ' + ${#temporals.format(registration.event.endTime, 'HH:mm')}">Time</span></div>
+                    <div><strong>Venue:</strong> <span th:text="${registration.event.venue}">Venue</span></div>
+                    <div><strong>Registered At:</strong> <span th:text="${#temporals.format(registration.registeredAt, 'dd MMM yyyy HH:mm')}">Time</span></div>
+                    <div><strong>Participant:</strong> <span th:text="${registration.student.fullName}">Name</span></div>
+                    <div><strong>Attendance Status:</strong> <span th:text="${registration.attendance != null ? registration.attendance.status.displayName : 'Not Marked'}">Not Marked</span></div>
+                </div>
+
+                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                    <a th:href="@{/student/registrations}" class="btn btn-primary">Back to My Registrations</a>
+                    <a th:href="@{'/events/' + ${registration.event.id}}" class="btn btn-outline">View Event Page</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

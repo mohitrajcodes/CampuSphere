@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Login')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="auth-split-shell">
+    <div class="auth-split-card narrow">
+        <div class="auth-brand-pane">
+            <div>
+                <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:2rem;">
+                    <img th:src="@{/images/logo.svg}" alt="CampuSphere" width="42" height="42"/>
+                    <div>
+                        <strong style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.15rem;display:block;color:var(--color-text);">CampuSphere</strong>
+                        <span style="font-size:0.7rem;color:var(--color-burgundy);text-transform:uppercase;letter-spacing:0.08em;font-weight:700;">BCET Campus Portal</span>
+                    </div>
+                </div>
+                <h2>Welcome back to BCET's unified event hub.</h2>
+                <p style="color:var(--color-muted);font-size:0.92rem;line-height:1.65;">
+                    Sign in to access your Student Dashboard, SCO Club Workspace, or Super Admin Console.
+                </p>
+
+                <div class="auth-feature-list">
+                    <div class="auth-feature-item">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>One-click concurrency-safe event registration &amp; passes</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Real-time attendance tracking &amp; institutional analytics</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Protected by Spring Security, BCrypt &amp; session hardening</span>
+                    </div>
+                </div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--color-muted);margin-top:2rem;">
+                Bengal College of Engineering and Technology
+            </div>
+        </div>
+
+        <div class="auth-form-pane">
+            <span class="section-eyebrow">Portal Access</span>
+            <h1 style="font-size:1.75rem;margin-bottom:0.4rem;">Sign In to CampuSphere</h1>
+            <p style="font-size:0.9rem;color:var(--color-muted);margin-bottom:1.5rem;">
+                Enter your registered email address and password.
+            </p>
+
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <div th:if="${generatedVerificationLink != null}" class="alert alert-info" style="flex-direction:column;align-items:flex-start;">
+                <span><strong>Local Mode (SMTP disabled):</strong> Verify your email directly:</span>
+                <a th:href="@{${generatedVerificationLink}}" class="btn btn-secondary btn-sm">Verify Email Now</a>
+            </div>
+
+            <form th:action="@{/auth/login}" method="post">
+                <div class="form-group">
+                    <label class="form-label" for="email">Email Address</label>
+                    <input id="email" name="email" type="email" class="form-control" required autofocus placeholder="you@college.edu"/>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="password">Password</label>
+                    <input id="password" name="password" type="password" class="form-control" data-toggle-password required/>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:0.5rem;">Login to Portal</button>
+            </form>
+
+            <div th:if="${showResendVerification}" style="margin-top:1.35rem;padding-top:1rem;border-top:1px solid var(--color-border);">
+                <p style="font-size:0.84rem;color:var(--color-muted);margin-bottom:0.5rem;">Need a fresh verification link?</p>
+                <form th:action="@{/auth/resend-verification}" method="post" style="display:flex;gap:0.5rem;">
+                    <input type="email" name="email" class="form-control" placeholder="Your registered email" required/>
+                    <button type="submit" class="btn btn-outline btn-sm">Resend</button>
+                </form>
+            </div>
+
+            <p style="font-size:0.86rem;color:var(--color-muted);text-align:center;margin-top:1.5rem;">
+                New BCET student? <a th:href="@{/auth/register}" style="color:var(--color-burgundy);font-weight:700;">Create a student account</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

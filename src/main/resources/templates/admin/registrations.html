@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Registration Monitoring')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('ADMIN', 'registrations')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Live Monitoring</span>
+                <h1 style="font-size:1.75rem;">Platform Registrations &amp; Attendance</h1>
+            </div>
+            <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:1.6rem;">
+            <div class="stat-card"><div class="stat-label">Total Confirmed Registrations</div><div class="stat-value" th:text="${confirmedCount}">0</div></div>
+            <div class="stat-card"><div class="stat-label">Total Marked Present</div><div class="stat-value" th:text="${presentCount}">0</div></div>
+        </div>
+
+        <div class="card">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Reference</th><th>Student</th><th>Event</th><th>Club</th><th>Status</th><th>Attendance</th><th>Date</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${registrationsPage.isEmpty()}"><td colspan="7" style="text-align:center;color:var(--color-muted);">No registrations recorded yet.</td></tr>
+                    <tr th:each="r : ${registrationsPage.content}">
+                        <td><code th:text="${r.registrationReference}">Ref</code></td>
+                        <td><strong th:text="${r.student.fullName}">Name</strong></td>
+                        <td th:text="${r.event.title}">Event</td>
+                        <td th:text="${r.event.club.name}">Club</td>
+                        <td><span class="badge badge-burgundy" th:text="${r.status.displayName}">Status</span></td>
+                        <td><span class="badge badge-forest" th:text="${r.attendance != null ? r.attendance.status.displayName : 'Not Marked'}">Att</span></td>
+                        <td th:text="${#temporals.format(r.registeredAt, 'dd MMM yyyy HH:mm')}">Date</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

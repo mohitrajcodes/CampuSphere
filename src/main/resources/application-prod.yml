@@ -1,0 +1,16 @@
+spring:
+  thymeleaf:
+    cache: true
+  jpa:
+    show-sql: false
+
+server:
+  servlet:
+    session:
+      cookie:
+        secure: ${SESSION_COOKIE_SECURE:true}
+
+logging:
+  level:
+    root: WARN
+    com.campussphere: INFO

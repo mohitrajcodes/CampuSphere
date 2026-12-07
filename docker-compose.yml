@@ -1,0 +1,22 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: campussphere-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-campussphere}
+      MYSQL_USER: ${DB_USERNAME:-campussphere}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-campussphere_dev_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_dev_pass}
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      - campussphere_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  campussphere_mysql_data:

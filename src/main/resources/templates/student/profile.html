@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Student Profile')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('STUDENT', 'profile')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Account Settings</span>
+                <h1 style="font-size:1.75rem;">My Student Profile</h1>
+            </div>
+            <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="grid grid-2" style="align-items:start;">
+            <div class="card">
+                <div class="card-header"><strong>Personal &amp; Academic Details</strong></div>
+                <div class="card-body">
+                    <form th:action="@{/student/profile}" th:object="${profileForm}" method="post">
+                        <div class="form-group">
+                            <label class="form-label">College Email (Read-only)</label>
+                            <input type="text" class="form-control" th:value="${student.email}" disabled/>
+                        </div>
+                        <div class="form-group" th:if="${profile != null}">
+                            <label class="form-label">Student ID (Read-only)</label>
+                            <input type="text" class="form-control" th:value="${profile.studentId}" disabled/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="fullName">Full Name *</label>
+                            <input id="fullName" type="text" th:field="*{fullName}" class="form-control" required/>
+                            <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="department">Department *</label>
+                                <input id="department" type="text" th:field="*{department}" class="form-control" required/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="academicYear">Academic Year *</label>
+                                <input id="academicYear" type="number" min="1" max="5" th:field="*{academicYear}" class="form-control" required/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="semester">Semester *</label>
+                                <input id="semester" type="number" min="1" max="10" th:field="*{semester}" class="form-control" required/>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="phone">Phone</label>
+                                <input id="phone" type="text" th:field="*{phone}" class="form-control"/>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="bio">Bio / Interests</label>
+                            <textarea id="bio" rows="3" th:field="*{bio}" class="form-control"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Save Profile</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header"><strong>Change Account Password</strong></div>
+                <div class="card-body">
+                    <form th:action="@{/student/password}" th:object="${passwordForm}" method="post">
+                        <div class="form-group">
+                            <label class="form-label" for="currentPassword">Current Password</label>
+                            <input id="currentPassword" type="password" th:field="*{currentPassword}" class="form-control" data-toggle-password required/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="newPassword">New Password (min 8 chars)</label>
+                            <input id="newPassword" type="password" th:field="*{newPassword}" class="form-control" data-toggle-password required/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="confirmPassword">Confirm New Password</label>
+                            <input id="confirmPassword" type="password" th:field="*{confirmPassword}" class="form-control" data-toggle-password required/>
+                        </div>
+                        <button type="submit" class="btn btn-secondary">Update Password</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

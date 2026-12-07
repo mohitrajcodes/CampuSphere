@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Student Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('STUDENT', 'dashboard')}"></div>
+
+    <main class="dashboard-main">
+        <div class="heritage-banner">
+            <div>
+                <span class="section-eyebrow" style="color:var(--color-burgundy);margin-bottom:0.2rem;">BCET Student Community</span>
+                <h1 style="font-size:1.85rem;color:var(--color-text);">Welcome back, <span th:text="${student.fullName}">Student</span></h1>
+                <p style="font-size:0.88rem;color:var(--color-muted);margin-top:0.25rem;" th:if="${profile != null}">
+                    <span th:text="${profile.studentId}">ID</span> &bull;
+                    <span th:text="${profile.department}">Dept</span> &bull;
+                    Year <span th:text="${profile.academicYear}">1</span>, Sem <span th:text="${profile.semester}">1</span>
+                </p>
+            </div>
+            <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+                <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+                <a th:href="@{/student/registrations}" class="btn btn-outline btn-sm">My Registrations</a>
+                <a th:href="@{/events}" class="btn btn-primary btn-sm">Explore Events</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="grid grid-3" style="margin-bottom:2rem;">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div class="stat-label">Confirmed Registrations</div>
+                    <span class="icon-well icon-well-burgundy">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${confirmedCount}">0</div>
+                <div class="stat-sub">Active Event Passes</div>
+            </div>
+            <div class="stat-card stat-forest">
+                <div class="stat-card-top">
+                    <div class="stat-label">Events Attended</div>
+                    <span class="icon-well icon-well-forest">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${attendedCount}">0</div>
+                <div class="stat-sub">Verified Attendance</div>
+            </div>
+            <div class="stat-card stat-champagne">
+                <div class="stat-card-top">
+                    <div class="stat-label">Unread Notifications</div>
+                    <span class="icon-well icon-well-champagne">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${unreadNotifications}">0</div>
+                <div class="stat-sub">Reminders &amp; Updates</div>
+            </div>
+        </div>
+
+        <div class="grid grid-2" style="margin-bottom:2.25rem;">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Upcoming Registered Events</strong>
+                    <a th:href="@{/student/registrations}" class="btn btn-outline btn-sm">View All</a>
+                </div>
+                <div class="card-body">
+                    <div class="empty-state" th:if="${#lists.isEmpty(upcomingRegistrations)}">
+                        <p>No upcoming registered events yet. Browse open events to participate!</p>
+                    </div>
+                    <div class="timeline" th:if="${!#lists.isEmpty(upcomingRegistrations)}">
+                        <div class="timeline-item" th:each="reg : ${upcomingRegistrations}">
+                            <div style="flex:1;">
+                                <strong style="color:var(--color-text);" th:text="${reg.event.title}">Event</strong>
+                                <div style="font-size:0.82rem;color:var(--color-muted);margin-top:0.25rem;">
+                                    Ref: <code th:text="${reg.registrationReference}">CS</code> &bull;
+                                    <span th:text="${#temporals.format(reg.event.eventDate, 'dd MMM yyyy')}">Date</span> &bull;
+                                    <span th:text="${reg.event.venue}">Venue</span>
+                                </div>
+                            </div>
+                            <a th:href="@{'/student/registrations/' + ${reg.id}}" class="btn btn-primary btn-sm">Pass</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <strong>Recent Notifications</strong>
+                    <a th:href="@{/notifications}" class="btn btn-outline btn-sm">All Notifications</a>
+                </div>
+                <div class="card-body">
+                    <div class="empty-state" th:if="${#lists.isEmpty(recentNotifications)}">
+                        <p>No notifications yet.</p>
+                    </div>
+                    <div style="display:flex;flex-direction:column;gap:0.75rem;" th:if="${!#lists.isEmpty(recentNotifications)}">
+                        <div th:each="n : ${recentNotifications}" style="padding:0.85rem 1rem;border:1px solid var(--color-border);border-radius:var(--radius-sm);background:var(--color-surface);">
+                            <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;">
+                                <strong style="font-size:0.88rem;color:var(--color-text);" th:text="${n.title}">Title</strong>
+                                <span th:if="${!n.read}" class="badge badge-forest">New</span>
+                            </div>
+                            <p style="font-size:0.82rem;color:var(--color-muted);margin-top:0.25rem;" th:text="${n.message}">Message</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="section-title" style="margin-bottom:1.15rem;">Available Events to Join</h2>
+        <div class="grid grid-3" th:if="${!#lists.isEmpty(availableEvents)}">
+            <th:block th:each="ev : ${availableEvents}">
+                <div th:replace="~{fragments/event-card :: eventCard(${ev})}"></div>
+            </th:block>
+        </div>
+        <div class="empty-state" th:if="${#lists.isEmpty(availableEvents)}">
+            <p>No open events available right now.</p>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

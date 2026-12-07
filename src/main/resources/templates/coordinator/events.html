@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Manage Events')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('COORDINATOR', 'events')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow" th:text="${club.name}">Club</span>
+                <h1 style="font-size:1.75rem;">Manage Club Events</h1>
+            </div>
+            <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+                <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+                <a th:href="@{/coordinator/events/new}" class="btn btn-primary btn-sm">+ Create Event</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;margin-bottom:1.35rem;">
+            <a th:href="@{/coordinator/events}" class="btn btn-sm" th:classappend="${selectedStatus == null ? 'btn-primary' : 'btn-outline'}">All</a>
+            <a th:each="st : ${allStatuses}"
+               th:href="@{/coordinator/events(status=${st.name()})}"
+               th:text="${st.displayName}"
+               class="btn btn-sm"
+               th:classappend="${selectedStatus == st ? 'btn-primary' : 'btn-outline'}">Status</a>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(events)}">
+            <p>No events found in this filter.</p>
+        </div>
+
+        <div class="card" th:if="${!#lists.isEmpty(events)}">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Schedule &amp; Venue</th>
+                        <th>Status</th>
+                        <th>Capacity</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ev : ${events}">
+                        <td>
+                            <strong th:text="${ev.title}">Title</strong><br/>
+                            <small style="color:var(--color-muted);" th:text="${ev.category.displayName + ' • ' + ev.eventType.displayName}">Cat</small>
+                        </td>
+                        <td>
+                            <span th:text="${#temporals.format(ev.eventDate, 'dd MMM yyyy')}">Date</span>
+                            (<span th:text="${#temporals.format(ev.startTime, 'HH:mm')}">Start</span> - <span th:text="${#temporals.format(ev.endTime, 'HH:mm')}">End</span>)<br/>
+                            <small style="color:var(--color-muted);" th:text="${ev.venue}">Venue</small>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${ev.status.name() == 'REGISTRATION_OPEN' ? 'badge-forest' : (ev.status.name() == 'DRAFT' ? 'badge-champagne' : (ev.status.name() == 'CANCELLED' ? 'badge-red' : 'badge-burgundy'))}"
+                                  th:text="${ev.status.displayName}">Status</span>
+                        </td>
+                        <td th:text="${ev.confirmedCount + ' / ' + ev.maxCapacity}">0 / 100</td>
+                        <td>
+                            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                                <a th:href="@{'/coordinator/events/' + ${ev.id} + '/participants'}" class="btn btn-secondary btn-sm">Participants</a>
+                                <a th:if="${ev.status.name() != 'CANCELLED' and ev.status.name() != 'COMPLETED'}"
+                                   th:href="@{'/coordinator/events/' + ${ev.id} + '/edit'}" class="btn btn-outline btn-sm">Edit</a>
+
+                                <form th:if="${ev.status.name() == 'DRAFT'}"
+                                      th:action="@{'/coordinator/events/' + ${ev.id} + '/publish'}" method="post">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Publish</button>
+                                </form>
+
+                                <form th:if="${ev.status.name() == 'REGISTRATION_OPEN' or ev.status.name() == 'PUBLISHED'}"
+                                      th:action="@{'/coordinator/events/' + ${ev.id} + '/close-registration'}" method="post">
+                                    <button type="submit" class="btn btn-outline btn-sm">Close Reg</button>
+                                </form>
+
+                                <form th:if="${ev.status.name() == 'REGISTRATION_CLOSED' or ev.status.name() == 'PUBLISHED'}"
+                                      th:action="@{'/coordinator/events/' + ${ev.id} + '/reopen-registration'}" method="post">
+                                    <button type="submit" class="btn btn-secondary btn-sm">Open Reg</button>
+                                </form>
+
+                                <form th:if="${ev.status.name() != 'CANCELLED' and ev.status.name() != 'COMPLETED'}"
+                                      th:action="@{'/coordinator/events/' + ${ev.id} + '/cancel'}" method="post"
+                                      data-confirm="Cancel this event and notify all registered participants?">
+                                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

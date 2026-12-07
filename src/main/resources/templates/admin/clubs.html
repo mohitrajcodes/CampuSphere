@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Manage Clubs')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('ADMIN', 'clubs')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Club Governance</span>
+                <h1 style="font-size:1.75rem;">BCET Clubs &amp; Chief Coordinators</h1>
+                <p style="font-size:0.86rem;color:var(--color-muted);">Configured limit: <strong th:text="${maxClubs}">5</strong> active clubs.</p>
+            </div>
+            <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+                <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+                <a th:href="@{/admin/onboarding}" class="btn btn-outline btn-sm">Onboarding Queue</a>
+                <a th:href="@{/admin/clubs/new}" class="btn btn-primary btn-sm">+ Configure Club</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div th:if="${generatedActivationLink != null}" class="alert alert-info" style="flex-wrap:wrap;">
+            <div>
+                <strong>Coordinator Activation Link (SMTP disabled in local mode):</strong><br/>
+                <code th:text="${generatedActivationLink}">/auth/activate-coordinator?token=...</code>
+            </div>
+            <a th:href="@{${generatedActivationLink}}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Open Activation Page</a>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(clubs)}">
+            <h3 style="margin-bottom:0.4rem;">No Clubs Configured Yet</h3>
+            <p style="margin-bottom:1rem;">Approve incoming club onboarding requests or configure an official BCET club directly.</p>
+            <a th:href="@{/admin/clubs/new}" class="btn btn-primary btn-sm">Configure First Club</a>
+        </div>
+
+        <div class="card" th:if="${!#lists.isEmpty(clubs)}">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Club</th>
+                        <th>Chief Coordinator</th>
+                        <th>Club Status</th>
+                        <th>Coordinator Access</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${clubs}">
+                        <td>
+                            <div style="display:flex;align-items:center;gap:0.8rem;">
+                                <img th:if="${c.logoPath != null}" th:src="@{'/uploads/' + ${c.logoPath}}" th:alt="${c.name}"
+                                     style="width:40px;height:40px;border-radius:10px;object-fit:cover;border:1px solid var(--color-border);"/>
+                                <div th:if="${c.logoPath == null}" class="club-logo-fallback" style="width:40px;height:40px;font-size:1rem;border-radius:10px;border:none;"
+                                     th:text="${#strings.substring(c.name, 0, 1)}">C</div>
+                                <div>
+                                    <strong th:text="${c.name}">Club</strong><br/>
+                                    <small style="color:var(--color-muted);" th:text="${c.shortDescription}">Desc</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <strong th:text="${c.chiefCoordinatorName}">Coord</strong><br/>
+                            <small style="color:var(--color-muted);" th:text="${c.chiefCoordinatorEmail}">Email</small>
+                        </td>
+                        <td>
+                            <span class="badge" th:classappend="${c.status.name() == 'ACTIVE' ? 'badge-forest' : 'badge-red'}"
+                                  th:text="${c.status.displayName}">ACTIVE</span>
+                        </td>
+                        <td>
+                            <span th:if="${c.coordinator != null}"
+                                  class="badge"
+                                  th:classappend="${c.coordinator.enabled and c.coordinator.emailVerified ? 'badge-forest' : 'badge-champagne'}"
+                                  th:text="${c.coordinator.enabled ? (c.coordinator.emailVerified ? 'Active' : 'Pending Activation') : 'Disabled'}">Status</span>
+                        </td>
+                        <td>
+                            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                                <form th:action="@{'/admin/clubs/' + ${c.id} + '/toggle-status'}" method="post">
+                                    <button type="submit" class="btn btn-outline btn-sm"
+                                            th:text="${c.status.name() == 'ACTIVE' ? 'Deactivate Club' : 'Activate Club'}">Toggle</button>
+                                </form>
+                                <form th:if="${c.coordinator != null}" th:action="@{'/admin/clubs/' + ${c.id} + '/toggle-coordinator'}" method="post">
+                                    <button type="submit" class="btn btn-secondary btn-sm"
+                                            th:text="${c.coordinator.enabled ? 'Suspend Coordinator' : 'Enable Coordinator'}">Toggle Coord</button>
+                                </form>
+                                <a th:if="${!mailEnabled and activationLinks.containsKey(c.id)}"
+                                   th:href="@{${activationLinks.get(c.id)}}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Activation Link</a>
+                                <form th:if="${c.coordinator != null and (!c.coordinator.emailVerified or !c.coordinator.enabled)}"
+                                      th:action="@{'/admin/clubs/' + ${c.id} + '/reissue-activation'}" method="post">
+                                    <button type="submit" class="btn btn-outline btn-sm">Reissue Link</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

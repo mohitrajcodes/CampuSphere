@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('SCO Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('COORDINATOR', 'dashboard')}"></div>
+
+    <main class="dashboard-main">
+        <div class="heritage-banner">
+            <div style="display:flex;align-items:center;gap:1.15rem;flex-wrap:wrap;">
+                <img th:if="${club.logoPath != null}" th:src="@{'/uploads/' + ${club.logoPath}}" th:alt="${club.name}"
+                     style="width:60px;height:60px;border-radius:14px;object-fit:cover;border:1px solid var(--color-border);background:#fff;"/>
+                <div th:if="${club.logoPath == null}" class="club-logo-fallback"
+                     style="width:60px;height:60px;font-size:1.5rem;border:1px solid var(--color-border);"
+                     th:text="${#strings.substring(club.name, 0, 1)}">C</div>
+                <div>
+                    <span class="section-eyebrow" style="color:var(--color-forest);margin-bottom:0.2rem;">SCO Club Portal</span>
+                    <h1 style="font-size:1.75rem;color:var(--color-text);" th:text="${club.name}">Club Name</h1>
+                    <p style="font-size:0.86rem;color:var(--color-muted);margin-top:0.2rem;">
+                        Status: <span class="badge badge-forest" th:text="${club.status.displayName}">ACTIVE</span>
+                        &bull; Scoped exclusively to your club's events, participants &amp; attendance.
+                    </p>
+                </div>
+            </div>
+            <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+                <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+                <a th:href="@{/coordinator/club}" class="btn btn-outline btn-sm">Club Profile</a>
+                <a th:href="@{/coordinator/events/new}" class="btn btn-primary btn-sm">+ Create Event</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="grid grid-4" style="margin-bottom:2rem;">
+            <div class="stat-card">
+                <div class="stat-card-top">
+                    <div class="stat-label">Total Club Events</div>
+                    <span class="icon-well icon-well-burgundy">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${totalEvents}">0</div>
+            </div>
+            <div class="stat-card stat-forest">
+                <div class="stat-card-top">
+                    <div class="stat-label">Active / Open Events</div>
+                    <span class="icon-well icon-well-forest">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${openEvents}">0</div>
+            </div>
+            <div class="stat-card stat-champagne">
+                <div class="stat-card-top">
+                    <div class="stat-label">Confirmed Registrations</div>
+                    <span class="icon-well icon-well-champagne">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${totalRegistrations}">0</div>
+            </div>
+            <div class="stat-card stat-forest">
+                <div class="stat-card-top">
+                    <div class="stat-label">Verified Attendance</div>
+                    <span class="icon-well icon-well-sage">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                </div>
+                <div class="stat-value" th:text="${totalPresent}">0</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <strong>Recent Club Events</strong>
+                <a th:href="@{/coordinator/events}" class="btn btn-outline btn-sm">Manage All (<span th:text="${totalEvents}">0</span>)</a>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(events)}" style="border:none;">
+                <p style="margin-bottom:0.85rem;">You haven't created any events for <strong th:text="${club.name}">Club</strong> yet.</p>
+                <a th:href="@{/coordinator/events/new}" class="btn btn-primary btn-sm">Create Your First Event</a>
+            </div>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(events)}">
+                <table class="data-table">
+                    <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Seats Filled</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ev : ${events}">
+                        <td>
+                            <strong th:text="${ev.title}">Event</strong><br/>
+                            <small style="color:var(--color-muted);" th:text="${ev.category.displayName + ' • ' + ev.venue}">Meta</small>
+                        </td>
+                        <td th:text="${#temporals.format(ev.eventDate, 'dd MMM yyyy')}">Date</td>
+                        <td><span class="badge badge-burgundy" th:text="${ev.status.displayName}">Status</span></td>
+                        <td th:text="${ev.confirmedCount + ' / ' + ev.maxCapacity}">0 / 50</td>
+                        <td>
+                            <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+                                <a th:href="@{'/coordinator/events/' + ${ev.id} + '/participants'}" class="btn btn-secondary btn-sm">Participants &amp; Attendance</a>
+                                <a th:href="@{'/coordinator/events/' + ${ev.id} + '/edit'}" class="btn btn-outline btn-sm">Edit</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

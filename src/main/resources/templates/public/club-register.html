@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Register Your Club')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="auth-split-shell">
+    <div class="auth-split-card" style="max-width:1140px;">
+        <div class="auth-brand-pane">
+            <div>
+                <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:2rem;">
+                    <img th:src="@{/images/logo.svg}" alt="CampuSphere" width="42" height="42"/>
+                    <div>
+                        <strong style="font-family:'Plus Jakarta Sans',sans-serif;font-size:1.15rem;display:block;color:var(--color-text);">CampuSphere</strong>
+                        <span style="font-size:0.7rem;color:var(--color-forest);text-transform:uppercase;letter-spacing:0.08em;font-weight:700;">Club Onboarding</span>
+                    </div>
+                </div>
+                <h2>Onboard your official BCET student club.</h2>
+                <p style="color:var(--color-muted);font-size:0.92rem;line-height:1.65;">
+                    Submit your club profile and Chief Coordinator login credentials. Once the Super Admin approves your request, your SCO Dashboard activates immediately.
+                </p>
+
+                <div class="auth-feature-list">
+                    <div class="auth-feature-item">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Create, draft &amp; publish events with poster uploads</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Filter participants, mark attendance &amp; bulk-update</span>
+                    </div>
+                    <div class="auth-feature-item">
+                        <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Export PDF, Excel (.xlsx) &amp; CSV reports in one click</span>
+                    </div>
+                </div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--color-muted);margin-top:2rem;">
+                Strictly gated by Super Admin approval
+            </div>
+        </div>
+
+        <div class="auth-form-pane">
+            <span class="section-eyebrow">Club Onboarding</span>
+            <h1 style="font-size:1.65rem;margin-bottom:0.35rem;">Register Your BCET Club</h1>
+            <p style="font-size:0.88rem;color:var(--color-muted);margin-bottom:1.35rem;">
+                Submit official club details and set your Chief Coordinator login password. Your account becomes active for login only after Super Admin approval.
+            </p>
+
+            <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+            <form th:action="@{/clubs/register}" th:object="${onboardingForm}" method="post" enctype="multipart/form-data">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label class="form-label" for="clubName">Official Club Name *</label>
+                        <input id="clubName" type="text" th:field="*{clubName}" class="form-control" required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('clubName')}" th:errors="*{clubName}"></span>
+                    </div>
+
+                    <div class="form-group full">
+                        <label class="form-label" for="shortDescription">Short Tagline / Summary *</label>
+                        <input id="shortDescription" type="text" th:field="*{shortDescription}" class="form-control" required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('shortDescription')}" th:errors="*{shortDescription}"></span>
+                    </div>
+
+                    <div class="form-group full">
+                        <label class="form-label" for="description">Full Club Description &amp; Mission *</label>
+                        <textarea id="description" th:field="*{description}" rows="4" class="form-control" required></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                    </div>
+
+                    <div class="form-group full">
+                        <label class="form-label" for="logoFile">Club Logo (PNG, JPG, WebP, max 5 MB)</label>
+                        <input id="logoFile" name="logoFile" type="file" accept=".png,.jpg,.jpeg,.webp" data-max-mb="5" class="form-control"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="coordinatorName">Chief Coordinator Name *</label>
+                        <input id="coordinatorName" type="text" th:field="*{coordinatorName}" class="form-control" required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('coordinatorName')}" th:errors="*{coordinatorName}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="coordinatorEmail">Chief Coordinator Email *</label>
+                        <input id="coordinatorEmail" type="email" th:field="*{coordinatorEmail}" class="form-control" required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('coordinatorEmail')}" th:errors="*{coordinatorEmail}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="coordinatorStudentId">Coordinator Student ID *</label>
+                        <input id="coordinatorStudentId" type="text" th:field="*{coordinatorStudentId}" class="form-control" required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('coordinatorStudentId')}" th:errors="*{coordinatorStudentId}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="coordinatorDepartment">Coordinator Department *</label>
+                        <input id="coordinatorDepartment" type="text" th:field="*{coordinatorDepartment}" class="form-control" placeholder="e.g. CSE, ECE, IT, ME" required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('coordinatorDepartment')}" th:errors="*{coordinatorDepartment}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="coordinatorPassword">Coordinator Login Password (min 8 chars) *</label>
+                        <input id="coordinatorPassword" type="password" th:field="*{coordinatorPassword}" class="form-control" data-toggle-password required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('coordinatorPassword')}" th:errors="*{coordinatorPassword}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="coordinatorConfirmPassword">Confirm Login Password *</label>
+                        <input id="coordinatorConfirmPassword" type="password" th:field="*{coordinatorConfirmPassword}" class="form-control" data-toggle-password required/>
+                        <span class="field-error" th:if="${#fields.hasErrors('coordinatorConfirmPassword')}" th:errors="*{coordinatorConfirmPassword}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="coordinatorPhone">Contact Phone</label>
+                        <input id="coordinatorPhone" type="text" th:field="*{coordinatorPhone}" class="form-control"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="websiteUrl">Official Website URL</label>
+                        <input id="websiteUrl" type="text" th:field="*{websiteUrl}" class="form-control" placeholder="https://..."/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="instagramUrl">Instagram URL</label>
+                        <input id="instagramUrl" type="text" th:field="*{instagramUrl}" class="form-control"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="linkedinUrl">LinkedIn URL</label>
+                        <input id="linkedinUrl" type="text" th:field="*{linkedinUrl}" class="form-control"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="githubUrl">GitHub URL</label>
+                        <input id="githubUrl" type="text" th:field="*{githubUrl}" class="form-control"/>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="otherSocialUrl">Other Social Link</label>
+                        <input id="otherSocialUrl" type="text" th:field="*{otherSocialUrl}" class="form-control"/>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:0.5rem;">Submit Club Onboarding Request</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

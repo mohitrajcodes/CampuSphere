@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Contact Support')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<section class="section-sm">
+    <div class="container">
+        <div class="panel-soft" style="max-width:780px;margin:0 auto;padding:2.25rem;">
+            <span class="section-eyebrow">Support &amp; Inquiries</span>
+            <h1 class="section-title" style="margin-bottom:0.6rem;">Contact BCET CampuSphere</h1>
+            <p style="color:var(--color-muted);margin-bottom:1.65rem;">
+                Need assistance with student verification, club onboarding, or event administration at Bengal College of Engineering and Technology?
+            </p>
+            <div class="grid grid-2">
+                <div class="card">
+                    <div class="card-body">
+                        <span class="icon-well icon-well-burgundy" style="margin-bottom:0.85rem;">
+                            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                        </span>
+                        <h3 style="margin-bottom:0.35rem;">Platform Support</h3>
+                        <p style="font-size:0.89rem;color:var(--color-muted);margin-bottom:0.6rem;">Administrative &amp; technical inquiries</p>
+                        <strong th:text="${supportEmail}" style="color:var(--color-burgundy);">support@bcet-campussphere.local</strong>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-body">
+                        <span class="icon-well icon-well-forest" style="margin-bottom:0.85rem;">
+                            <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/><line x1="20" y1="8" x2="20" y2="14"/></svg>
+                        </span>
+                        <h3 style="margin-bottom:0.35rem;">Club Onboarding</h3>
+                        <p style="font-size:0.89rem;color:var(--color-muted);margin-bottom:0.85rem;">Submit your official club application online.</p>
+                        <a th:href="@{/clubs/register}" class="btn btn-primary btn-sm">Register Your Club</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

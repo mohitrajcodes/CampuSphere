@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Club Onboarding Requests')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('ADMIN', 'onboarding')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Approval Workflow</span>
+                <h1 style="font-size:1.75rem;">Club Onboarding Requests</h1>
+            </div>
+            <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div th:if="${generatedActivationLink != null}" class="alert alert-info" style="flex-wrap:wrap;">
+            <div>
+                <strong>Coordinator Activation Link (SMTP disabled in local mode):</strong><br/>
+                <code th:text="${generatedActivationLink}">/auth/activate-coordinator?token=...</code>
+            </div>
+            <a th:href="@{${generatedActivationLink}}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Open Activation Page</a>
+        </div>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(requests)}">
+            <p>No club onboarding requests have been submitted yet.</p>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:1.15rem;" th:if="${!#lists.isEmpty(requests)}">
+            <div class="card" th:each="req : ${requests}">
+                <div class="card-header">
+                    <div style="display:flex;align-items:center;gap:0.65rem;flex-wrap:wrap;">
+                        <strong style="font-size:1.05rem;" th:text="${req.clubName}">Club Name</strong>
+                        <span class="badge"
+                              th:classappend="${req.status.name() == 'PENDING' ? 'badge-champagne' : (req.status.name() == 'APPROVED' ? 'badge-forest' : 'badge-red')}"
+                              th:text="${req.status.displayName}">Status</span>
+                    </div>
+                    <small style="color:var(--color-muted);" th:text="${#temporals.format(req.createdAt, 'dd MMM yyyy HH:mm')}">Date</small>
+                </div>
+                <div class="card-body">
+                    <p style="font-weight:600;margin-bottom:0.4rem;color:var(--color-text);" th:text="${req.shortDescription}">Short</p>
+                    <p style="font-size:0.9rem;color:var(--color-muted);margin-bottom:0.95rem;line-height:1.6;" th:text="${req.description}">Desc</p>
+                    <div style="font-size:0.85rem;color:var(--color-muted);margin-bottom:1.1rem;padding:0.75rem 1rem;background:var(--color-surface);border-radius:var(--radius-sm);border:1px solid var(--color-border);">
+                        Coordinator: <strong style="color:var(--color-text);" th:text="${req.coordinatorName}">Name</strong> (<span th:text="${req.coordinatorEmail}">Email</span>) &bull;
+                        ID: <strong th:text="${req.coordinatorStudentId}">ID</strong> &bull;
+                        Dept: <strong th:text="${req.coordinatorDepartment}">Dept</strong>
+                    </div>
+
+                    <div th:if="${req.status.name() == 'PENDING'}" style="display:flex;gap:0.75rem;flex-wrap:wrap;align-items:center;">
+                        <form th:action="@{'/admin/onboarding/' + ${req.id} + '/approve'}" method="post" style="display:flex;gap:0.5rem;align-items:center;">
+                            <input type="text" name="reviewNotes" class="form-control" placeholder="Optional approval note..." style="width:230px;"/>
+                            <button type="submit" class="btn btn-secondary btn-sm">Approve &amp; Activate</button>
+                        </form>
+                        <form th:action="@{'/admin/onboarding/' + ${req.id} + '/reject'}" method="post" style="display:flex;gap:0.5rem;align-items:center;"
+                              data-confirm="Reject this club onboarding request?">
+                            <input type="text" name="reviewNotes" class="form-control" placeholder="Rejection reason..." style="width:230px;"/>
+                            <button type="submit" class="btn btn-danger btn-sm">Reject</button>
+                        </form>
+                    </div>
+
+                    <div th:if="${req.status.name() != 'PENDING' and req.reviewNotes != null}" style="font-size:0.84rem;color:var(--color-muted);margin-bottom:0.5rem;">
+                        Review Notes: <span th:text="${req.reviewNotes}">Notes</span>
+                    </div>
+
+                    <div th:if="${!mailEnabled and req.createdClub != null and activationLinks.containsKey(req.createdClub.id)}"
+                         class="alert alert-info" style="margin-top:0.65rem;margin-bottom:0;justify-content:space-between;flex-wrap:wrap;">
+                        <div style="font-size:0.83rem;">
+                            <strong>Pending Coordinator Password Setup:</strong>
+                            <code th:text="${activationLinks.get(req.createdClub.id)}">link</code>
+                        </div>
+                        <a th:href="@{${activationLinks.get(req.createdClub.id)}}" class="btn btn-secondary btn-sm" target="_blank" rel="noopener noreferrer">Open Activation Link</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

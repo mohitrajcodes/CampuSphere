@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<footer class="site-footer" th:fragment="footer">
+    <div class="container">
+        <div class="footer-grid">
+            <div>
+                <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1rem;">
+                    <img th:src="@{/images/logo.svg}" alt="CampuSphere" width="38" height="38"/>
+                    <div>
+                        <strong style="color:#FFFFFF;font-family:'Plus Jakarta Sans',sans-serif;font-size:1.14rem;display:block;">CampuSphere</strong>
+                        <span style="font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--color-champagne);font-weight:600;">BCET Institutional Portal</span>
+                    </div>
+                </div>
+                <p style="font-size:0.87rem;line-height:1.68;max-width:350px;color:#CFC6B8;">
+                    Centralized Campus Event Registration, Club Governance, Attendance &amp; Reporting Platform built exclusively for Bengal College of Engineering and Technology (BCET).
+                </p>
+            </div>
+            <div>
+                <div class="footer-title">Platform</div>
+                <div class="footer-links">
+                    <a th:href="@{/}">Home</a>
+                    <a th:href="@{/events}">Explore Events</a>
+                    <a th:href="@{/clubs}">BCET Clubs</a>
+                    <a th:href="@{/clubs/register}">Register Your Club</a>
+                </div>
+            </div>
+            <div>
+                <div class="footer-title">Portals</div>
+                <div class="footer-links">
+                    <a th:href="@{/auth/login}">Account Login</a>
+                    <a th:href="@{/auth/register}">Student Registration</a>
+                    <a th:href="@{/student/dashboard}">Student Dashboard</a>
+                    <a th:href="@{/coordinator/dashboard}">SCO Dashboard</a>
+                </div>
+            </div>
+            <div>
+                <div class="footer-title">Institution</div>
+                <div class="footer-links">
+                    <a th:href="@{/about}">About CampuSphere</a>
+                    <a th:href="@{/contact}">Contact Support</a>
+                    <span style="color:#ADA496;font-size:0.82rem;line-height:1.5;">Bengal College of Engineering &amp; Technology</span>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <span>&copy; 2026 CampuSphere — Bengal College of Engineering and Technology. All rights reserved.</span>
+            <span>One Campus. A World of Experiences.</span>
+        </div>
+    </div>
+</footer>
+<script th:src="@{/js/campussphere.js}"></script>
+</body>
+</html>

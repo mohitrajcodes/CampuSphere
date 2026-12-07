@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Platform Settings')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('ADMIN', 'settings')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">System Configuration</span>
+                <h1 style="font-size:1.75rem;">Platform Settings</h1>
+                <p style="font-size:0.86rem;color:var(--color-muted);">Configure college email domains, verification policy, club limits, and registration rules.</p>
+            </div>
+            <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="card" style="max-width:860px;">
+            <div class="card-header"><strong>Dynamic Institutional Policies</strong></div>
+            <div class="card-body">
+                <form th:action="@{/admin/settings}" method="post">
+                    <div class="form-group" th:each="s : ${settings}">
+                        <label class="form-label" th:for="${s.settingKey}" th:text="${s.settingKey}">Key</label>
+                        <input th:id="${s.settingKey}" th:name="${s.settingKey}" type="text" class="form-control" th:value="${s.settingValue}"/>
+                        <span class="form-hint" th:text="${s.description}">Description</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">Save Platform Settings</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

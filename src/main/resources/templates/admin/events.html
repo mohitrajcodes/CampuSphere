@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('All Events')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('ADMIN', 'events')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Platform Oversight</span>
+                <h1 style="font-size:1.75rem;">All Published &amp; Draft Events</h1>
+            </div>
+            <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <form th:action="@{/admin/events}" method="get" class="panel-soft" style="margin-bottom:1.35rem;display:flex;gap:0.85rem;flex-wrap:wrap;align-items:end;">
+            <div class="form-group" style="margin-bottom:0;min-width:210px;">
+                <label class="form-label">Club</label>
+                <select name="clubId" class="form-control">
+                    <option value="">All Clubs</option>
+                    <option th:each="c : ${clubs}" th:value="${c.id}" th:text="${c.name}" th:selected="${selectedClubId == c.id}"></option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom:0;min-width:210px;">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-control">
+                    <option value="">All Statuses</option>
+                    <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.displayName}" th:selected="${selectedStatus == st}"></option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+        </form>
+
+        <div class="card">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Event</th><th>Club</th><th>Date</th><th>Status</th><th>Registrations</th><th>Actions</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(events)}"><td colspan="6" style="text-align:center;color:var(--color-muted);">No events found.</td></tr>
+                    <tr th:each="ev : ${events}">
+                        <td><strong th:text="${ev.title}">Title</strong></td>
+                        <td th:text="${ev.club.name}">Club</td>
+                        <td th:text="${#temporals.format(ev.eventDate, 'dd MMM yyyy')}">Date</td>
+                        <td><span class="badge badge-burgundy" th:text="${ev.status.displayName}">Status</span></td>
+                        <td th:text="${ev.confirmedCount + ' / ' + ev.maxCapacity}">0</td>
+                        <td>
+                            <div style="display:flex;gap:0.4rem;">
+                                <a th:href="@{'/admin/events/' + ${ev.id} + '/participants'}" class="btn btn-outline btn-sm">Participants</a>
+                                <form th:if="${ev.status.name() != 'CANCELLED' and ev.status.name() != 'COMPLETED'}"
+                                      th:action="@{'/admin/events/' + ${ev.id} + '/cancel'}" method="post"
+                                      data-confirm="Cancel this event as Super Admin?">
+                                    <button type="submit" class="btn btn-danger btn-sm">Cancel</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>

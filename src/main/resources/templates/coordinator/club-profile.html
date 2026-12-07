@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Club Profile')}"></head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="dashboard-shell">
+    <div th:replace="~{fragments/dashboard-sidebar :: sidebar('COORDINATOR', 'club')}"></div>
+
+    <main class="dashboard-main">
+        <div class="dashboard-topbar">
+            <div>
+                <span class="section-eyebrow">Club Management</span>
+                <h1 style="font-size:1.75rem;">Club Profile &amp; Branding</h1>
+            </div>
+            <button type="button" id="sidebarToggleBtn" class="btn btn-outline btn-sm sidebar-mobile-btn">Menu</button>
+        </div>
+
+        <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+        <div class="card" style="max-width:860px;">
+            <div class="card-header">
+                <strong th:text="${club.name}">Club</strong>
+                <span class="badge badge-forest" th:text="${club.status.displayName}">ACTIVE</span>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/coordinator/club}" th:object="${clubForm}" method="post" enctype="multipart/form-data">
+                    <div class="form-grid">
+                        <div class="form-group full">
+                            <label class="form-label" for="name">Club Name *</label>
+                            <input id="name" type="text" th:field="*{name}" class="form-control" required/>
+                            <span class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></span>
+                        </div>
+                        <div class="form-group full">
+                            <label class="form-label" for="shortDescription">Short Description *</label>
+                            <input id="shortDescription" type="text" th:field="*{shortDescription}" class="form-control" required/>
+                            <span class="field-error" th:if="${#fields.hasErrors('shortDescription')}" th:errors="*{shortDescription}"></span>
+                        </div>
+                        <div class="form-group full">
+                            <label class="form-label" for="description">Full Description *</label>
+                            <textarea id="description" rows="4" th:field="*{description}" class="form-control" required></textarea>
+                            <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                        </div>
+                        <div class="form-group full">
+                            <label class="form-label" for="logoFile">Update Club Logo (PNG, JPG, WebP, max 5 MB)</label>
+                            <input id="logoFile" name="logoFile" type="file" accept=".png,.jpg,.jpeg,.webp" data-max-mb="5" class="form-control"/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="websiteUrl">Website URL</label>
+                            <input id="websiteUrl" type="text" th:field="*{websiteUrl}" class="form-control"/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="instagramUrl">Instagram URL</label>
+                            <input id="instagramUrl" type="text" th:field="*{instagramUrl}" class="form-control"/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="linkedinUrl">LinkedIn URL</label>
+                            <input id="linkedinUrl" type="text" th:field="*{linkedinUrl}" class="form-control"/>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="githubUrl">GitHub URL</label>
+                            <input id="githubUrl" type="text" th:field="*{githubUrl}" class="form-control"/>
+                        </div>
+                        <div class="form-group full">
+                            <label class="form-label" for="otherSocialUrl">Other Official Link</label>
+                            <input id="otherSocialUrl" type="text" th:field="*{otherSocialUrl}" class="form-control"/>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg">Save Club Profile</button>
+                </form>
+            </div>
+        </div>
+    </main>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+</body>
+</html>
