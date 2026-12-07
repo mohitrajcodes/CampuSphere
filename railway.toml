@@ -1,4 +1,8 @@
+[build]
+buildCommand = "./mvnw -B -DskipTests clean package"
+
 [deploy]
+startCommand = "java -XX:MaxRAMPercentage=75.0 -jar target/campussphere-1.0.0.jar"
 healthcheckPath = "/actuator/health"
 healthcheckTimeout = 180
 restartPolicyType = "ON_FAILURE"

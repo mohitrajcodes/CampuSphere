@@ -19,7 +19,7 @@ spring:
     cache: false
 
 server:
-  port: ${SERVER_PORT:8081}
+  port: ${PORT:${SERVER_PORT:8081}}
 
 app:
   base-url: ${APP_BASE_URL:http://localhost:8081}
