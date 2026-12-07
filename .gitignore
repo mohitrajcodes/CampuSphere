@@ -16,7 +16,6 @@ target/
 .env
 .env.*
 !.env.example
-application-local.yml
 application-secrets.yml
 
 # Logs, Local DB & Uploads
