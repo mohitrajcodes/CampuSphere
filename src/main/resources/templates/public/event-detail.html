@@ -100,7 +100,12 @@
                         </form>
 
                         <div th:if="${!alreadyRegistered and !event.registrationCurrentlyOpen}" class="alert alert-info">
-                            <span th:text="${event.remainingSeats == 0 ? 'Event capacity is currently full.' : 'Registration is not currently open (' + event.status.displayName + ').'}">Closed</span>
+                            <span th:if="${event.remainingSeats == 0}">Event capacity is currently full.</span>
+                            <span th:if="${event.remainingSeats > 0 and event.status.name() == 'PUBLISHED'}"
+                                  th:text="${'Registration opens on ' + #temporals.format(event.registrationOpenAt, 'dd MMM yyyy, HH:mm') + '.'}">Scheduled</span>
+                            <span th:if="${event.remainingSeats > 0 and event.status.name() == 'REGISTRATION_OPEN'}">The registration deadline has passed.</span>
+                            <span th:if="${event.remainingSeats > 0 and event.status.name() != 'PUBLISHED' and event.status.name() != 'REGISTRATION_OPEN'}"
+                                  th:text="${'Registration is not currently open (' + event.status.displayName + ').'}">Closed</span>
                         </div>
                     </th:block>
 

@@ -13,9 +13,11 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import java.net.URI;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.time.ZoneId;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.TimeZone;
 
 @SpringBootApplication
 @EnableScheduling
@@ -24,6 +26,8 @@ public class CampuSphereApplication {
     private static final Logger log = LoggerFactory.getLogger(CampuSphereApplication.class);
 
     public static void main(String[] args) {
+        String tz = trimToNull(System.getenv("APP_TIMEZONE"));
+        TimeZone.setDefault(TimeZone.getTimeZone(ZoneId.of(tz != null ? tz : "Asia/Kolkata")));
         configureRailwayDefaults();
         SpringApplication app = new SpringApplication(CampuSphereApplication.class);
         app.addListeners(new RailwayEnvironmentListener());

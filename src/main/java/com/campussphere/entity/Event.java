@@ -120,7 +120,7 @@ public class Event {
             return false;
         }
         LocalDateTime now = LocalDateTime.now();
-        return !now.isBefore(registrationOpenAt) && !now.isAfter(registrationDeadline) && getRemainingSeats() > 0;
+        return (registrationDeadline == null || !now.isAfter(registrationDeadline)) && getRemainingSeats() > 0;
     }
 
     public Long getId() { return id; }

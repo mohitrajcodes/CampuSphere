@@ -81,9 +81,6 @@ public class RegistrationServiceImpl implements RegistrationService {
         }
 
         LocalDateTime now = LocalDateTime.now();
-        if (now.isBefore(event.getRegistrationOpenAt())) {
-            throw new BusinessValidationException("Registration window has not opened yet.");
-        }
         if (now.isAfter(event.getRegistrationDeadline())) {
             throw new BusinessValidationException("The registration deadline for this event has passed.");
         }

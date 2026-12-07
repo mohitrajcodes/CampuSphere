@@ -253,6 +253,28 @@ class CampuSphereIntegrationTests {
     }
 
     @Test
+    void openingRegistrationWithFutureOpenAtAllowsImmediateStudentRegistration() {
+        User coord = createActiveClubWithCoordinator("GDGoC", "gdgoc@bcet-test.edu");
+        User student = createVerifiedStudent("Priya Roy", "priya@bcet-test.edu", "BCET-2026-301");
+
+        EventFormDto dto = buildEventForm("Event Test 2", 100, EventStatus.PUBLISHED);
+        dto.setRegistrationOpenAt(LocalDateTime.now().plusDays(8));
+        dto.setRegistrationDeadline(LocalDateTime.now().plusDays(9));
+
+        Event published = eventService.createEvent(coord, dto, null, "127.0.0.1");
+        assertThat(published.getStatus()).isEqualTo(EventStatus.PUBLISHED);
+        assertThat(published.isRegistrationCurrentlyOpen()).isFalse();
+
+        Event opened = eventService.reopenRegistration(coord, published.getId(), "127.0.0.1");
+        assertThat(opened.getStatus()).isEqualTo(EventStatus.REGISTRATION_OPEN);
+        assertThat(opened.isRegistrationCurrentlyOpen()).isTrue();
+        assertThat(opened.getRegistrationOpenAt()).isBeforeOrEqualTo(LocalDateTime.now());
+
+        EventRegistration reg = registrationService.registerStudentForEvent(student, opened.getId(), null, "127.0.0.1");
+        assertThat(reg.getStatus()).isEqualTo(RegistrationStatus.CONFIRMED);
+    }
+
+    @Test
     void coordinatorAndStudentMvcPagesRenderCleanly() throws Exception {
         // Submit onboarding with password & approve -> coordinator can log in immediately
         ClubOnboardingRequest req = clubService.submitOnboardingRequest(

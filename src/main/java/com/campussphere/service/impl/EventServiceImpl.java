@@ -78,6 +78,7 @@ public class EventServiceImpl implements EventService {
         event.setSlug(generateUniqueEventSlug(dto.getTitle()));
         event.setPosterPath(posterPath);
         event.setStatus(resolveInitialEffectiveStatus(initialStatus, dto));
+        syncScheduleForRegistrationOpen(event);
         event.setConfirmedCount(0);
 
         event = eventRepository.save(event);
@@ -121,6 +122,7 @@ public class EventServiceImpl implements EventService {
 
         applyFormFields(event, dto);
         event.setStatus(targetStatus);
+        syncScheduleForRegistrationOpen(event);
         event = eventRepository.save(event);
 
         if (scheduleOrVenueChanged && event.getStatus().isPubliclyVisible()) {
@@ -177,10 +179,8 @@ public class EventServiceImpl implements EventService {
         if (!event.getStatus().canTransitionTo(EventStatus.REGISTRATION_OPEN)) {
             throw new BusinessValidationException("Cannot open registration from status " + event.getStatus().getDisplayName());
         }
-        if (LocalDateTime.now().isAfter(event.getRegistrationDeadline())) {
-            throw new BusinessValidationException("Cannot reopen registration because the registration deadline has already passed. Update the deadline first.");
-        }
         event.setStatus(EventStatus.REGISTRATION_OPEN);
+        syncScheduleForRegistrationOpen(event);
         event = eventRepository.save(event);
 
         auditService.log(coordinator, "EVENT_REGISTRATION_REOPENED", "Event", event.getId().toString(),
@@ -354,6 +354,19 @@ public class EventServiceImpl implements EventService {
         event.setParticipationInstructions(InputSanitizer.sanitizeNullable(dto.getParticipationInstructions()));
         event.setContactInfo(InputSanitizer.sanitizeNullable(dto.getContactInfo()));
         event.setFeatured(dto.isFeatured());
+    }
+
+    private void syncScheduleForRegistrationOpen(Event event) {
+        if (event.getStatus() != EventStatus.REGISTRATION_OPEN) {
+            return;
+        }
+        LocalDateTime now = LocalDateTime.now().withSecond(0).withNano(0);
+        if (now.isAfter(event.getRegistrationDeadline())) {
+            throw new BusinessValidationException("Cannot open registration because the registration deadline has already passed. Update the deadline first.");
+        }
+        if (event.getRegistrationOpenAt() == null || now.isBefore(event.getRegistrationOpenAt())) {
+            event.setRegistrationOpenAt(now);
+        }
     }
 
     private EventStatus resolveInitialEffectiveStatus(EventStatus requested, EventFormDto dto) {
