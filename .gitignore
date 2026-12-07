@@ -1,25 +1,10 @@
-# Maven & Build
 target/
-!.mvn/wrapper/maven-wrapper.jar
-*.jar
-*.war
-*.ear
-
-# IDE
-.idea/
-*.iml
-.vscode/
-.DS_Store
-
-# Environment & Secrets
-.env
-.env.*
-!.env.example
-application-local.yml
-application-secrets.yml
-
-# Logs, Local DB & Uploads
 logs/
-data/
-uploads/
-*.log
+.DS_Store
+.idea/
+.vscode/
+.env
+*.class
+*.mv.db
+*.trace.db
+application-local.yml
