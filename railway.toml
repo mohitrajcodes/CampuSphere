@@ -2,7 +2,7 @@
 buildCommand = "./mvnw -B -DskipTests clean package"
 
 [deploy]
-startCommand = "java -XX:MaxRAMPercentage=75.0 -jar target/campussphere-1.0.0.jar"
+startCommand = '''sh -c 'PROFILE="${SPRING_PROFILES_ACTIVE:-}"; if [ -z "$PROFILE" ]; then if [ -n "${DB_HOST:-}" ] || [ -n "${MYSQLHOST:-}" ]; then PROFILE=prod; else PROFILE=local; fi; fi; if [ -z "${APP_BASE_URL:-}" ] && [ -n "${RAILWAY_PUBLIC_DOMAIN:-}" ]; then export APP_BASE_URL="https://$RAILWAY_PUBLIC_DOMAIN"; fi; exec java -XX:MaxRAMPercentage=75.0 -Dspring.profiles.active="$PROFILE" -jar target/campussphere-1.0.0.jar' '''
 healthcheckPath = "/actuator/health"
 healthcheckTimeout = 180
 restartPolicyType = "ON_FAILURE"
